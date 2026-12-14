@@ -1,4 +1,4 @@
-﻿from enum import Enum
+from enum import Enum
 from typing import Callable
 import jwt
 from fastapi import Depends, Header, HTTPException, status

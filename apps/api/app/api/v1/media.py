@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from app.core.config import Settings, get_settings
 from app.core.security import CurrentUser, UserRole, require_roles

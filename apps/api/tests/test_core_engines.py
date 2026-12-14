@@ -1,4 +1,4 @@
-﻿from app.services.antiskip import LessonState, evaluate_lesson_state, merge_watched_intervals
+from app.services.antiskip import LessonState, evaluate_lesson_state, merge_watched_intervals
 from app.services.media_signer import (
     compute_content_sha256,
     mint_signed_hls_url,

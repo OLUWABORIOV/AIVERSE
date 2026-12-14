@@ -1,4 +1,4 @@
-﻿# AIVERSE — AI-First African Learning & Creator Marketplace
+# AIVERSE — AI-First African Learning & Creator Marketplace
 
 ## Monorepo Layout
 - `apps/web` — Next.js App Router storefront, 5 audience verticals, locked course player & tri-role dashboards
