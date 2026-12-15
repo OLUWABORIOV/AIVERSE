@@ -4,12 +4,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "AIVERSE Core API"
-    version: str = "0.1.0"
+    version: str = "0.2.0"
     environment: str = "development"
     allow_dev_auth_bypass: bool = True
-    cors_origins: str = "http://localhost:3000"
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     supabase_url: str = ""
+    supabase_anon_key: str = ""
+    supabase_service_role_key: str = ""
     supabase_jwt_secret: str = "dev-only-jwt-secret"
 
     b2_bucket_name: str = "aiverse-media-vault"

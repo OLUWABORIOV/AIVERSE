@@ -1,9 +1,9 @@
 from enum import Enum
 from typing import Callable
-import jwt
 from fastapi import Depends, Header, HTTPException, status
 from pydantic import BaseModel
 from app.core.config import Settings, get_settings
+from app.services.supabase_client import SupabaseService
 
 
 class UserRole(str, Enum):
@@ -15,16 +15,32 @@ class UserRole(str, Enum):
 class CurrentUser(BaseModel):
     user_id: str
     email: str
+    full_name: str = ""
     role: UserRole
 
 
-def get_current_user(
+async def get_current_user(
     authorization: str | None = Header(default=None),
     x_dev_user_id: str | None = Header(default=None),
     x_dev_role: str | None = Header(default=None),
     settings: Settings = Depends(get_settings),
 ) -> CurrentUser:
-    # Local development header shortcut for testing all 3 roles in Swagger UI
+    # 1. Real Supabase Bearer token takes priority
+    if authorization and authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ").strip()
+        sb = SupabaseService(settings)
+        auth_user = await sb.verify_access_token(token)
+        user_id = str(auth_user["id"])
+        profile = await sb.get_profile(user_id)
+        role_str = (profile or {}).get("role", UserRole.LEARNER.value)
+        return CurrentUser(
+            user_id=user_id,
+            email=str(auth_user.get("email", "")),
+            full_name=str((profile or {}).get("full_name", "")),
+            role=UserRole(role_str),
+        )
+
+    # 2. Local dev bypass for Swagger testing without signing in
     if settings.environment == "development" and settings.allow_dev_auth_bypass and x_dev_role:
         try:
             role = UserRole(x_dev_role)
@@ -36,34 +52,14 @@ def get_current_user(
         return CurrentUser(
             user_id=x_dev_user_id or "00000000-0000-0000-0000-000000000001",
             email=f"{role.value}@aiverse.local",
+            full_name=f"Dev {role.value}",
             role=role,
         )
 
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing Bearer token.",
-        )
-
-    token = authorization.removeprefix("Bearer ").strip()
-    try:
-        payload = jwt.decode(
-            token,
-            settings.supabase_jwt_secret,
-            algorithms=["HS256"],
-            options={"verify_aud": False},
-        )
-        role_value = payload.get("app_metadata", {}).get("role", UserRole.LEARNER.value)
-        return CurrentUser(
-            user_id=str(payload["sub"]),
-            email=str(payload.get("email", "")),
-            role=UserRole(role_value),
-        )
-    except Exception as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired authentication token.",
-        ) from exc
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Missing Bearer token.",
+    )
 
 
 def require_roles(*allowed_roles: UserRole) -> Callable[[CurrentUser], CurrentUser]:
