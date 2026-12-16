@@ -25,7 +25,7 @@ export default function TeachApplyPage() {
     try {
       const { data } = await supabase.auth.getSession();
       if (!data.session) {
-        setError("Please sign in first before submitting your Creator Admin application.");
+        setError("Please sign in first before submitting your creator application.");
         setLoading(false);
         return;
       }
@@ -46,9 +46,9 @@ export default function TeachApplyPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.detail || "Submission failed");
-      setStatusMsg("Submitted! Your application is now saved in Supabase for Superadmin review.");
+      setStatusMsg("Application submitted! Our review team will notify you once approved.");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not submit application.");
+      setError(err instanceof Error ? err.message : "Could not submit application right now.");
     } finally {
       setLoading(false);
     }
@@ -57,13 +57,13 @@ export default function TeachApplyPage() {
   return (
     <main className="mx-auto max-w-xl px-5 py-12">
       <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-card">
-        <p className="font-mono text-xs font-bold uppercase text-cyber">Creator Marketplace</p>
+        <p className="font-mono text-xs font-bold uppercase text-cyber">Creator Program</p>
         <h1 className="mt-1 font-display text-2xl font-extrabold text-ink">
-          Apply to Become a Creator Admin
+          Apply to Teach on AIVERSE
         </h1>
         <p className="mt-2 text-xs text-slate-600">
-          Publish locked AI courses, host scheduled live classes, and earn 75% net revenue via
-          automated Paystack payouts once approved by Superadmin.
+          Publish structured AI courses, host optional live online sessions, and earn 75% net revenue
+          with automated scheduled payouts.
         </p>
 
         {error && (
@@ -110,7 +110,7 @@ export default function TeachApplyPage() {
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell Superadmin what practical AI skills you will teach..."
+              placeholder="Share what practical AI skills you will teach..."
               className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm"
             />
           </div>
@@ -120,7 +120,7 @@ export default function TeachApplyPage() {
               <input
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
-                placeholder="GTBank / Kuda / Zenith"
+                placeholder="GTBank / Opay / Kuda"
                 className="mt-1 min-h-[48px] w-full rounded-lg border border-slate-300 px-3.5 text-sm"
               />
             </div>
@@ -139,7 +139,7 @@ export default function TeachApplyPage() {
             disabled={loading}
             className="min-h-[48px] w-full rounded-lg bg-sovereign text-sm font-bold text-white hover:bg-cyber disabled:opacity-60"
           >
-            {loading ? "Submitting to Supabase..." : "Submit Creator Application"}
+            {loading ? "Submitting..." : "Submit Creator Application"}
           </button>
         </form>
       </div>

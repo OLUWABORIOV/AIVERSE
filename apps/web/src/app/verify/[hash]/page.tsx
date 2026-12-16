@@ -25,7 +25,7 @@ export default function VerifyCertificatePage() {
     fetch(`${API_URL}/certificates/verify/${params.hash}`)
       .then(async (res) => {
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Invalid certificate hash");
+        if (!res.ok) throw new Error(data.detail || "Invalid certificate ID");
         setCert(data);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "Verification failed"));
@@ -44,17 +44,16 @@ export default function VerifyCertificatePage() {
           <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
             <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-bold text-emerald-800">
               <CheckCircle2 className="h-4 w-4" />
-              Cryptographically Verified by AIVERSE PostgreSQL Registry
+              Verified Authentic AIVERSE Credential
             </span>
             <button
               onClick={() => window.print()}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-sovereign px-4 text-xs font-bold text-white hover:bg-cyber"
             >
-              <Printer className="h-4 w-4" /> Print / Save Certificate PDF
+              <Printer className="h-4 w-4" /> Print / Save PDF
             </button>
           </div>
 
-          {/* Printable Executive Certificate Card */}
           <div className="overflow-hidden rounded-2xl border-2 border-sovereign bg-white shadow-card">
             <div className="blueprint-grid px-8 py-7 text-white">
               <div className="flex items-center justify-between">
@@ -63,23 +62,23 @@ export default function VerifyCertificatePage() {
                   <span className="font-display text-xl font-extrabold tracking-wide">AIVERSE AFRICA</span>
                 </div>
                 <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 font-mono text-[10px] font-bold uppercase text-cyan-300">
-                  Anti-Skip Verified Credential
+                  Verified Completion
                 </span>
               </div>
               <h1 className="mt-5 font-display text-3xl font-extrabold tracking-tight">
-                Certificate of Verified Completion
+                Certificate of Achievement
               </h1>
             </div>
 
             <div className="p-8">
               <p className="font-mono text-xs uppercase tracking-widest text-slate-500">
-                This certifies that
+                Awarded To
               </p>
               <div className="mt-2 font-display text-3xl font-extrabold text-sovereign">
                 {cert.learner_name}
               </div>
               <p className="mt-4 text-sm text-slate-600">
-                has genuinely completed all locked lessons, interval-verified media sessions, and mandatory follow-up assessments for:
+                for successfully completing all verified modules and practical assessments in:
               </p>
               <div className="mt-3 rounded-xl border border-teal-200 bg-teal-50/60 p-4 font-display text-xl font-extrabold text-ink">
                 {cert.course_title}
@@ -87,7 +86,7 @@ export default function VerifyCertificatePage() {
 
               <div className="mt-6 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-slate-500">Issued Date</div>
+                  <div className="font-mono text-[10px] uppercase text-slate-500">Date Issued</div>
                   <div className="mt-1 text-sm font-bold text-ink">
                     {new Date(cert.issued_at).toLocaleDateString("en-GB", {
                       day: "numeric",
@@ -97,7 +96,7 @@ export default function VerifyCertificatePage() {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-slate-500">Audience Track</div>
+                  <div className="font-mono text-[10px] uppercase text-slate-500">Program Track</div>
                   <div className="mt-1 flex items-center gap-1.5 text-sm font-bold capitalize text-sovereign">
                     <Award className="h-4 w-4 text-cyber" /> {cert.vertical} AI Track
                   </div>
@@ -105,7 +104,7 @@ export default function VerifyCertificatePage() {
               </div>
 
               <div className="mt-6 rounded-xl bg-slate-900 p-3.5 font-mono text-[11px] text-cyanAccent break-all">
-                <span className="text-slate-400">SHA-256 Digest: </span>
+                <span className="text-slate-400">Verification ID: </span>
                 {cert.cert_sha256_hash}
               </div>
             </div>

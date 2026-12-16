@@ -15,23 +15,22 @@ export default function HomePage() {
 
   return (
     <main>
-      {/* Hero Band */}
       <section className="blueprint-grid text-white">
         <div className="mx-auto max-w-[1200px] px-5 py-16 md:py-24">
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-1.5 font-mono text-xs font-semibold text-cyan-300">
             <Sparkles className="h-3.5 w-3.5" />
-            AI-FIRST LEARNING &amp; CREATOR MARKETPLACE FOR AFRICA
+            AI-FIRST LEARNING &amp; CREATOR PLATFORM FOR AFRICA
           </div>
 
           <h1 className="mt-5 max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
-            Build Real AI Products, Not Passive Watch Time.{" "}
+            Build Real AI Skills, Not Passive Watch Time.{" "}
             <span className="text-cyanAccent">Verified Step by Step.</span>
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">
             Self-paced AI courses (Free &amp; ₦4,000–₦20,000+) and optional creator-led live
-            classes — secured with hashed Backblaze B2 streaming, server-enforced anti-skip
-            checkpoints, and automatic verifiable PDF certificates.
+            classes — with guided interactive lessons, mandatory comprehension checks, and
+            automatic verifiable certificates.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -39,20 +38,19 @@ export default function HomePage() {
               href="/learn/ai-chatbot-101"
               className="inline-flex min-h-[48px] items-center gap-2 rounded-lg bg-cyber px-6 text-sm font-bold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-cyanAccent"
             >
-              Test Locked Anti-Skip Player
+              Try Free Interactive Lesson
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/dashboard"
+              href="/teach"
               className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-slate-600 bg-slate-900/60 px-6 text-sm font-semibold text-slate-100 transition hover:border-cyanAccent"
             >
-              Explore 3 Role Dashboards
+              Become a Creator
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Audience Vertical Switcher + Catalog */}
       <section id="courses" className="mx-auto max-w-[1200px] px-5 py-14">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
@@ -94,7 +92,7 @@ export default function HomePage() {
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
                     <Lock className="h-3.5 w-3.5 text-cyber" />
-                    {course.lessonsCount} Locked Steps
+                    {course.lessonsCount} Guided Steps
                   </span>
                 </div>
 
@@ -127,7 +125,7 @@ export default function HomePage() {
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-obsidian px-4 text-xs font-bold text-white transition hover:bg-sovereign"
                 >
                   <PlayCircle className="h-4 w-4 text-cyanAccent" />
-                  Open Player
+                  Start Learning
                 </Link>
               </div>
             </div>

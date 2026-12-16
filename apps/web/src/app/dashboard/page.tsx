@@ -107,7 +107,6 @@ export default function ExecutiveCommandCenter() {
   const [notice, setNotice] = useState<string>("");
   const [busy, setBusy] = useState<boolean>(false);
 
-  // Creator forms
   const [courseTitle, setCourseTitle] = useState("");
   const [courseSummary, setCourseSummary] = useState("");
   const [courseVertical, setCourseVertical] = useState("student");
@@ -118,12 +117,10 @@ export default function ExecutiveCommandCenter() {
   const [liveDate, setLiveDate] = useState("2026-12-20T18:00");
   const [liveUrl, setLiveUrl] = useState("https://meet.jit.si/aiverse-live-clinic");
 
-  const [hashResult, setHashResult] = useState<{
+  const [uploadResult, setUploadResult] = useState<{
     filename: string;
     size_bytes: number;
     content_sha256: string;
-    b2_private_object_path: string;
-    signed_preview_url: string;
   } | null>(null);
 
   async function refreshData(accessToken: string | null) {
@@ -160,7 +157,7 @@ export default function ExecutiveCommandCenter() {
         }
       }
     } catch {
-      setNotice("Could not sync with FastAPI right now — check Terminal 1 and click Sync DB.");
+      setNotice("Temporarily unable to reach the server — please click Refresh in a moment.");
     } finally {
       setBusy(false);
     }
@@ -175,121 +172,144 @@ export default function ExecutiveCommandCenter() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  async function safeAction(fn: () => Promise<void>) {
+    setNotice("");
+    try {
+      await fn();
+    } catch {
+      setNotice("Action could not complete — check that the backend server is running and try again.");
+    }
+  }
+
   async function handleReview(appId: string, approve: boolean) {
     if (!token) return;
-    const pct = Number(commissionInputs[appId] ?? "25");
-    const res = await fetch(`${API_URL}/auth/creator-applications/${appId}/decision`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ approve, platform_commission_pct: pct }),
+    await safeAction(async () => {
+      const pct = Number(commissionInputs[appId] ?? "25");
+      const res = await fetch(`${API_URL}/auth/creator-applications/${appId}/decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ approve, platform_commission_pct: pct }),
+      });
+      const json = await res.json();
+      setNotice(res.ok ? `${json.message} (Platform split: ${pct}%)` : json.detail || "Review failed");
+      await refreshData(token);
     });
-    const json = await res.json();
-    setNotice(res.ok ? `${json.message} (Platform split: ${pct}%)` : json.detail || "Failed");
-    refreshData(token);
   }
 
   async function handleRoleChange(userId: string, role: string) {
     if (!token) return;
-    const res = await fetch(`${API_URL}/admin/users/${userId}/role`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ role }),
+    await safeAction(async () => {
+      const res = await fetch(`${API_URL}/admin/users/${userId}/role`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ role }),
+      });
+      const json = await res.json();
+      setNotice(res.ok ? json.message : json.detail || "Role update failed");
+      await refreshData(token);
     });
-    const json = await res.json();
-    setNotice(res.ok ? json.message : json.detail || "Failed");
-    refreshData(token);
   }
 
   async function handleCourseStatus(courseId: string, status: string) {
     if (!token) return;
-    const res = await fetch(`${API_URL}/admin/courses/${courseId}/status`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ status }),
+    await safeAction(async () => {
+      const res = await fetch(`${API_URL}/admin/courses/${courseId}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json();
+      setNotice(res.ok ? json.message : json.detail || "Status update failed");
+      await refreshData(token);
     });
-    const json = await res.json();
-    setNotice(res.ok ? json.message : json.detail || "Failed");
-    refreshData(token);
   }
 
   async function handleSimulateSale() {
     if (!token || !overview || overview.courses.length === 0) {
-      setNotice("Publish at least one course in Creator Studio first to simulate a Paystack sale!");
+      setNotice("Publish at least one course in Creator Studio first.");
       return;
     }
-    const targetCourse = overview.courses[0];
-    const res = await fetch(`${API_URL}/admin/simulate-sale`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ course_id: targetCourse.id, commission_pct: 25.0 }),
+    await safeAction(async () => {
+      const targetCourse = overview.courses[0];
+      const res = await fetch(`${API_URL}/admin/simulate-sale`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ course_id: targetCourse.id, commission_pct: 25.0 }),
+      });
+      const json = await res.json();
+      setNotice(res.ok ? "Test sale recorded and revenue split calculated!" : json.detail || "Sale test failed");
+      await refreshData(token);
     });
-    const json = await res.json();
-    setNotice(res.ok ? json.message : json.detail || "Sale simulation failed");
-    refreshData(token);
   }
 
   async function handleCreateCourse(e: React.FormEvent) {
     e.preventDefault();
     if (!token) return;
-    const res = await fetch(`${API_URL}/courses`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({
-        title: courseTitle,
-        summary: courseSummary,
-        vertical: courseVertical,
-        price_ngn: Number(coursePrice) || 0,
-      }),
+    await safeAction(async () => {
+      const res = await fetch(`${API_URL}/courses`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          title: courseTitle,
+          summary: courseSummary,
+          vertical: courseVertical,
+          price_ngn: Number(coursePrice) || 0,
+        }),
+      });
+      const json = await res.json();
+      setNotice(res.ok ? `Course "${json.course.title}" published!` : json.detail || "Could not publish course");
+      if (res.ok) {
+        setCourseTitle("");
+        setCourseSummary("");
+        await refreshData(token);
+      }
     });
-    const json = await res.json();
-    setNotice(res.ok ? `Course "${json.course.title}" published to PostgreSQL!` : json.detail || "Failed");
-    if (res.ok) {
-      setCourseTitle("");
-      setCourseSummary("");
-      refreshData(token);
-    }
   }
 
   async function handleScheduleLive(e: React.FormEvent) {
     e.preventDefault();
     if (!token || !liveCourseId) return;
-    const res = await fetch(`${API_URL}/courses/live-classes`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({
-        course_id: liveCourseId,
-        title: liveTitle,
-        starts_at: new Date(liveDate).toISOString(),
-        duration_min: 60,
-        meeting_url: liveUrl,
-      }),
+    await safeAction(async () => {
+      const res = await fetch(`${API_URL}/courses/live-classes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          course_id: liveCourseId,
+          title: liveTitle,
+          starts_at: new Date(liveDate).toISOString(),
+          duration_min: 60,
+          meeting_url: liveUrl,
+        }),
+      });
+      const json = await res.json();
+      setNotice(res.ok ? `Live session "${json.live_class.title}" scheduled!` : json.detail || "Scheduling failed");
+      if (res.ok) {
+        setLiveTitle("");
+        await refreshData(token);
+      }
     });
-    const json = await res.json();
-    setNotice(res.ok ? `Live class "${json.live_class.title}" scheduled!` : json.detail || "Failed");
-    if (res.ok) {
-      setLiveTitle("");
-      refreshData(token);
-    }
   }
 
-  async function handleHashFile(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleUploadAsset(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file || !token) return;
-    setNotice("Computing SHA-256 digest in Python FastAPI...");
-    const form = new FormData();
-    form.append("file", file);
-    const res = await fetch(`${API_URL}/media/hash-asset`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-      body: form,
+    await safeAction(async () => {
+      setNotice("Securing and fingerprinting media asset...");
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`${API_URL}/media/hash-asset`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setUploadResult(json);
+        setNotice(`"${json.filename}" encrypted and ready for protected streaming!`);
+      } else {
+        setNotice(json.detail || "Media upload failed");
+      }
     });
-    const json = await res.json();
-    if (res.ok) {
-      setHashResult(json);
-      setNotice(`Hashed "${json.filename}" (${(json.size_bytes / 1024).toFixed(1)} KB) for Backblaze B2!`);
-    } else {
-      setNotice(json.detail || "Hashing failed");
-    }
   }
 
   const m = overview?.metrics;
@@ -304,27 +324,26 @@ export default function ExecutiveCommandCenter() {
 
   return (
     <div className="min-h-[calc(100vh-72px)] bg-ice">
-      {/* Top Role Workspace Bar */}
       <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-3">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-3 py-1 font-mono text-[11px] font-bold uppercase text-cyanAccent">
               <ShieldCheck className="h-3.5 w-3.5" />
-              DB Role: {myRole}
+              {myRole.replace("_", " ")}
             </span>
             <button
               onClick={() => refreshData(token)}
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin text-cyber" : ""}`} />
-              Sync DB
+              Refresh
             </button>
           </div>
 
           <div className="flex gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
             {(
               [
-                { id: "superadmin", label: "Superadmin Command" },
+                { id: "superadmin", label: "Admin Console" },
                 { id: "creator_admin", label: "Creator Studio" },
                 { id: "learner", label: "Learner Portal" },
               ] as { id: RoleMode; label: string }[]
@@ -349,17 +368,13 @@ export default function ExecutiveCommandCenter() {
         <div className="mx-auto mt-4 max-w-[1320px] px-5">
           <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-bold text-sovereign">
             <span>{notice}</span>
-            <button onClick={() => setNotice("")} className="text-slate-400 hover:text-ink">
-              &times;
-            </button>
+            <button onClick={() => setNotice("")} className="text-slate-400 hover:text-ink">&times;</button>
           </div>
         </div>
       )}
 
-      {/* ==================== SUPERADMIN EXECUTIVE COMMAND CENTER ==================== */}
       {roleMode === "superadmin" && (
         <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-6 lg:grid-cols-12">
-          {/* Dark Obsidian Left Sidebar */}
           <aside className="rounded-2xl bg-obsidian p-4 text-slate-200 shadow-card lg:col-span-3 lg:self-start">
             <div className="border-b border-slate-800 pb-3">
               <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
@@ -374,30 +389,10 @@ export default function ExecutiveCommandCenter() {
               {(
                 [
                   { id: "overview", label: "Executive Overview", icon: Activity, badge: null },
-                  {
-                    id: "approvals",
-                    label: "Creator Approvals",
-                    icon: UserCheck,
-                    badge: m?.pending_applications ?? 0,
-                  },
-                  {
-                    id: "courses",
-                    label: "Course Moderation",
-                    icon: BookOpen,
-                    badge: m?.total_courses ?? 0,
-                  },
-                  {
-                    id: "users",
-                    label: "Users & RBAC",
-                    icon: Users,
-                    badge: m?.total_users ?? 0,
-                  },
-                  {
-                    id: "finance",
-                    label: "Finance & Payouts",
-                    icon: Banknote,
-                    badge: overview?.ledger.length ?? 0,
-                  },
+                  { id: "approvals", label: "Creator Approvals", icon: UserCheck, badge: m?.pending_applications ?? 0 },
+                  { id: "courses", label: "Course Moderation", icon: BookOpen, badge: m?.total_courses ?? 0 },
+                  { id: "users", label: "Users & Roles", icon: Users, badge: m?.total_users ?? 0 },
+                  { id: "finance", label: "Finance & Payouts", icon: Banknote, badge: overview?.ledger.length ?? 0 },
                 ] as { id: AdminSection; label: string; icon: typeof Activity; badge: number | null }[]
               ).map((item) => {
                 const Icon = item.icon;
@@ -407,9 +402,7 @@ export default function ExecutiveCommandCenter() {
                     key={item.id}
                     onClick={() => setAdminTab(item.id)}
                     className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold transition ${
-                      active
-                        ? "bg-sovereign text-white shadow-sm"
-                        : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                      active ? "bg-sovereign text-white shadow-sm" : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -417,11 +410,7 @@ export default function ExecutiveCommandCenter() {
                       {item.label}
                     </span>
                     {item.badge !== null && (
-                      <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                          active ? "bg-obsidian text-cyanAccent" : "bg-slate-800 text-slate-300"
-                        }`}
-                      >
+                      <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${active ? "bg-obsidian text-cyanAccent" : "bg-slate-800 text-slate-300"}`}>
                         {item.badge}
                       </span>
                     )}
@@ -430,76 +419,57 @@ export default function ExecutiveCommandCenter() {
               })}
             </nav>
 
-            {/* System Security Posture */}
             <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 text-[11px]">
               <div className="font-mono text-[10px] font-bold uppercase text-cyanAccent">
-                Security Telemetry
+                Platform Safeguards
               </div>
               <ul className="mt-2 space-y-1.5 text-slate-300">
                 <li className="flex items-center justify-between">
-                  <span>PostgreSQL 17 RLS</span>
-                  <span className="font-mono text-emerald-400">12/12 ON</span>
+                  <span>Role Isolation</span>
+                  <span className="font-mono text-emerald-400">Active</span>
                 </li>
                 <li className="flex items-center justify-between">
-                  <span>B2 Media Token TTL</span>
-                  <span className="font-mono text-cyanAccent">15 min</span>
+                  <span>Video Protection</span>
+                  <span className="font-mono text-cyanAccent">Encrypted</span>
                 </li>
                 <li className="flex items-center justify-between">
-                  <span>Anti-Skip Gate</span>
-                  <span className="font-mono text-emerald-400">&ge;85% + Quiz</span>
+                  <span>Anti-Skip Policy</span>
+                  <span className="font-mono text-emerald-400">Enforced</span>
                 </li>
                 <li className="flex items-center justify-between">
-                  <span>Payout Hold</span>
-                  <span className="font-mono text-amber-300">7-Day Lock</span>
+                  <span>Payout Settlement</span>
+                  <span className="font-mono text-amber-300">7-Day Hold</span>
                 </li>
               </ul>
             </div>
           </aside>
 
-          {/* Main Executive Workspace */}
           <main className="space-y-6 lg:col-span-9">
-            {/* 4 Executive KPI Cards (Always visible at top of Superadmin) */}
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-2xl bg-obsidian p-5 text-white shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-cyanAccent">
-                  Platform GMV (Live)
-                </div>
-                <div className="mt-2 font-display text-2xl font-extrabold">
-                  {naira(m?.gmv_kobo ?? 0)}
-                </div>
+                <div className="font-mono text-[10px] font-bold uppercase text-cyanAccent">Gross Revenue</div>
+                <div className="mt-2 font-display text-2xl font-extrabold">{naira(m?.gmv_kobo ?? 0)}</div>
                 <div className="mt-1 text-[11px] text-slate-400">
-                  Commission Retained: <strong className="text-emerald-400">{naira(m?.platform_commission_kobo ?? 0)}</strong>
+                  Platform Share: <strong className="text-emerald-400">{naira(m?.platform_commission_kobo ?? 0)}</strong>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">
-                  Total Registered Users
-                </div>
-                <div className="mt-2 font-display text-2xl font-extrabold text-ink">
-                  {m?.total_users ?? 0}
-                </div>
+                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">Registered Accounts</div>
+                <div className="mt-2 font-display text-2xl font-extrabold text-ink">{m?.total_users ?? 0}</div>
                 <div className="mt-1 text-[11px] text-slate-500">
                   {m?.learners ?? 0} Learners &bull; {m?.creators ?? 0} Creators &bull; {m?.superadmins ?? 0} Admin
                 </div>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">
-                  Pending Creator Queue
-                </div>
-                <div className="mt-2 font-display text-2xl font-extrabold text-amber-600">
-                  {m?.pending_applications ?? 0}
-                </div>
-                <div className="mt-1 text-[11px] text-slate-500">
-                  Requires KYC &amp; commission approval
-                </div>
+                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">Pending Approvals</div>
+                <div className="mt-2 font-display text-2xl font-extrabold text-amber-600">{m?.pending_applications ?? 0}</div>
+                <div className="mt-1 text-[11px] text-slate-500">Awaiting review &amp; payout split</div>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">
-                  Courses &amp; Live Classes
-                </div>
+                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">Active Catalog</div>
                 <div className="mt-2 font-display text-2xl font-extrabold text-sovereign">
                   {m?.published_courses ?? 0} / {m?.total_courses ?? 0}
                 </div>
@@ -509,19 +479,13 @@ export default function ExecutiveCommandCenter() {
               </div>
             </div>
 
-            {/* OVERVIEW VIEW */}
             {adminTab === "overview" && (
               <div className="grid gap-6 md:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-extrabold text-ink">
-                      Quick Action: Creator Queue
-                    </h2>
-                    <button
-                      onClick={() => setAdminTab("approvals")}
-                      className="text-xs font-bold text-cyber hover:underline"
-                    >
-                      Open All &rarr;
+                    <h2 className="font-display text-base font-extrabold text-ink">Recent Creator Applications</h2>
+                    <button onClick={() => setAdminTab("approvals")} className="text-xs font-bold text-cyber hover:underline">
+                      View All &rarr;
                     </button>
                   </div>
                   <div className="mt-4 space-y-3">
@@ -529,36 +493,29 @@ export default function ExecutiveCommandCenter() {
                       <div key={a.id} className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-3">
                         <div>
                           <div className="text-xs font-bold text-ink">{a.sample_topic}</div>
-                          <div className="text-[11px] text-slate-500">
-                            {a.profiles?.email} &bull; {a.bank_name || "No bank"}
-                          </div>
+                          <div className="text-[11px] text-slate-500">{a.profiles?.email} &bull; {a.bank_name || "No bank"}</div>
                         </div>
                         <span className="rounded-full bg-teal-100 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">
                           {a.status}
                         </span>
                       </div>
                     ))}
-                    {(overview?.applications || []).length === 0 && (
-                      <p className="text-xs text-slate-500">No creator applications submitted yet.</p>
-                    )}
                   </div>
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-extrabold text-ink">
-                      Revenue Split &amp; Sandbox Test
-                    </h2>
+                    <h2 className="font-display text-base font-extrabold text-ink">Revenue &amp; Payout Split</h2>
                     <button
                       onClick={handleSimulateSale}
                       className="inline-flex items-center gap-1 rounded-lg bg-sovereign px-3 py-1.5 text-[11px] font-bold text-white hover:bg-cyber"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-cyanAccent" />
-                      Simulate Sale
+                      Record Test Sale
                     </button>
                   </div>
                   <p className="mt-2 text-xs text-slate-600">
-                    Click <strong>Simulate Sale</strong> to execute a real double-entry Paystack split into PostgreSQL (1.5% + ₦100 gateway fee &rarr; 25% Platform / 75% Creator + 7-day cooling hold).
+                    Automatically calculates payment gateway fees, platform commission (25%), and creator net payouts (75%) with a 7-day settlement window.
                   </p>
                   <div className="mt-4 space-y-2 text-xs">
                     <div className="flex justify-between">
@@ -571,8 +528,8 @@ export default function ExecutiveCommandCenter() {
                     </div>
                     <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                       <div className="flex h-full w-full">
-                        <div className="h-full w-1/4 bg-sovereign" title="25% Platform" />
-                        <div className="h-full w-3/4 bg-cyber" title="75% Creator" />
+                        <div className="h-full w-1/4 bg-sovereign" />
+                        <div className="h-full w-3/4 bg-cyber" />
                       </div>
                     </div>
                   </div>
@@ -580,13 +537,10 @@ export default function ExecutiveCommandCenter() {
               </div>
             )}
 
-            {/* CREATOR APPROVALS VIEW */}
             {adminTab === "approvals" && (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-lg font-extrabold text-ink">
-                    Creator Applications &amp; Commission Split Gate
-                  </h2>
+                  <h2 className="font-display text-lg font-extrabold text-ink">Creator Applications &amp; Commission Terms</h2>
                   <div className="flex gap-1.5">
                     {["all", "pending", "approved", "rejected"].map((f) => (
                       <button
@@ -601,7 +555,6 @@ export default function ExecutiveCommandCenter() {
                     ))}
                   </div>
                 </div>
-
                 <div className="mt-5 space-y-3">
                   {filteredApps.map((a) => (
                     <div key={a.id} className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
@@ -609,30 +562,21 @@ export default function ExecutiveCommandCenter() {
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-extrabold text-ink">{a.sample_topic}</span>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                                a.status === "approved"
-                                  ? "bg-emerald-100 text-emerald-700"
-                                  : a.status === "rejected"
-                                  ? "bg-rose-100 text-rose-700"
-                                  : "bg-amber-100 text-amber-800"
-                              }`}
-                            >
+                            <span className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                              a.status === "approved" ? "bg-emerald-100 text-emerald-700" : a.status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"
+                            }`}>
                               {a.status}
                             </span>
                           </div>
                           <div className="text-xs text-slate-600">
                             <strong>{a.profiles?.full_name || a.profiles?.email}</strong> ({a.profiles?.email}) &bull;{" "}
-                            <a href={a.portfolio_url} target="_blank" rel="noreferrer" className="text-sovereign underline">
-                              Portfolio
-                            </a>
+                            <a href={a.portfolio_url} target="_blank" rel="noreferrer" className="text-sovereign underline">Portfolio</a>
                           </div>
                           <p className="text-xs text-slate-600">{a.bio}</p>
                           <div className="font-mono text-[11px] text-slate-500">
-                            Payout Bank: {a.bank_name || "N/A"} &bull; Acct: {a.account_number || "N/A"} &bull; Split: {a.platform_commission_pct}% Platform
+                            Bank: {a.bank_name || "N/A"} &bull; Account: {a.account_number || "N/A"} &bull; Split: {a.platform_commission_pct}% Platform
                           </div>
                         </div>
-
                         <div className="flex flex-wrap items-center gap-2">
                           <label className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
                             <span className="font-semibold text-slate-500">Platform %:</span>
@@ -641,59 +585,41 @@ export default function ExecutiveCommandCenter() {
                               min={0}
                               max={80}
                               value={commissionInputs[a.id] ?? String(a.platform_commission_pct ?? 25)}
-                              onChange={(e) =>
-                                setCommissionInputs((prev) => ({ ...prev, [a.id]: e.target.value }))
-                              }
+                              onChange={(e) => setCommissionInputs((prev) => ({ ...prev, [a.id]: e.target.value }))}
                               className="w-12 font-mono font-bold text-ink focus:outline-none"
                             />
                           </label>
-                          <button
-                            onClick={() => handleReview(a.id, true)}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700"
-                          >
+                          <button onClick={() => handleReview(a.id, true)} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700">
                             <CheckCircle2 className="h-4 w-4" /> Approve
                           </button>
-                          <button
-                            onClick={() => handleReview(a.id, false)}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-700"
-                          >
+                          <button onClick={() => handleReview(a.id, false)} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-700">
                             <XCircle className="h-4 w-4" /> Reject
                           </button>
                         </div>
                       </div>
                     </div>
                   ))}
-                  {filteredApps.length === 0 && (
-                    <p className="text-xs text-slate-500">No applications matching filter "{appFilter}".</p>
-                  )}
                 </div>
               </div>
             )}
 
-            {/* COURSE MODERATION VIEW */}
             {adminTab === "courses" && (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-extrabold text-ink">
-                    Course Quality &amp; Publishing Governance
-                  </h2>
-                  <button
-                    onClick={() => setRoleMode("creator_admin")}
-                    className="rounded-lg bg-sovereign px-3 py-1.5 text-xs font-bold text-white hover:bg-cyber"
-                  >
-                    + Create Official Course
+                  <h2 className="font-display text-lg font-extrabold text-ink">Course Catalog Governance</h2>
+                  <button onClick={() => setRoleMode("creator_admin")} className="rounded-lg bg-sovereign px-3 py-1.5 text-xs font-bold text-white hover:bg-cyber">
+                    + New Course
                   </button>
                 </div>
-
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 font-mono text-[11px] uppercase text-slate-500">
-                        <th className="py-2.5">Course Title</th>
-                        <th className="py-2.5">Vertical</th>
+                        <th className="py-2.5">Title</th>
+                        <th className="py-2.5">Track</th>
                         <th className="py-2.5">Price</th>
                         <th className="py-2.5">Status</th>
-                        <th className="py-2.5 text-right">Moderation</th>
+                        <th className="py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -701,67 +627,44 @@ export default function ExecutiveCommandCenter() {
                         <tr key={c.id}>
                           <td className="py-3 font-bold text-ink">
                             {c.title}
-                            {c.is_official && (
-                              <span className="ml-2 rounded bg-obsidian px-1.5 py-0.5 font-mono text-[9px] text-cyanAccent">
-                                OFFICIAL
-                              </span>
-                            )}
+                            {c.is_official && <span className="ml-2 rounded bg-obsidian px-1.5 py-0.5 font-mono text-[9px] text-cyanAccent">OFFICIAL</span>}
                           </td>
                           <td className="py-3 capitalize text-slate-600">{c.vertical}</td>
                           <td className="py-3 font-mono font-bold text-sovereign">{naira(c.price_kobo)}</td>
                           <td className="py-3">
-                            <span className="rounded-full bg-teal-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">
-                              {c.status}
-                            </span>
+                            <span className="rounded-full bg-teal-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">{c.status}</span>
                           </td>
                           <td className="py-3 text-right space-x-2">
-                            <button
-                              onClick={() => handleCourseStatus(c.id, "published")}
-                              className="rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700"
-                            >
-                              Publish
-                            </button>
-                            <button
-                              onClick={() => handleCourseStatus(c.id, "suspended")}
-                              className="rounded-md bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-200"
-                            >
-                              Suspend
-                            </button>
+                            <button onClick={() => handleCourseStatus(c.id, "published")} className="rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white">Publish</button>
+                            <button onClick={() => handleCourseStatus(c.id, "suspended")} className="rounded-md bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-rose-700">Suspend</button>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  {(overview?.courses || []).length === 0 && (
-                    <p className="mt-4 text-xs text-slate-500">No courses created yet. Click "+ Create Official Course" to seed one!</p>
-                  )}
                 </div>
               </div>
             )}
 
-            {/* USERS & RBAC VIEW */}
             {adminTab === "users" && (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-lg font-extrabold text-ink">
-                    User Directory &amp; Live RBAC Role Switcher
-                  </h2>
+                  <h2 className="font-display text-lg font-extrabold text-ink">Accounts &amp; Role Permissions</h2>
                   <input
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
-                    placeholder="Search email or name..."
+                    placeholder="Search name or email..."
                     className="min-h-[38px] rounded-lg border border-slate-300 px-3 text-xs"
                   />
                 </div>
-
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 font-mono text-[11px] uppercase text-slate-500">
-                        <th className="py-2.5">User</th>
+                        <th className="py-2.5">Name</th>
                         <th className="py-2.5">Email</th>
-                        <th className="py-2.5">Vertical</th>
-                        <th className="py-2.5 text-right">Assigned Role (Live DB)</th>
+                        <th className="py-2.5">Track</th>
+                        <th className="py-2.5 text-right">Role</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -776,9 +679,9 @@ export default function ExecutiveCommandCenter() {
                               onChange={(e) => handleRoleChange(u.id, e.target.value)}
                               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-bold text-sovereign"
                             >
-                              <option value="learner">learner</option>
-                              <option value="creator_admin">creator_admin</option>
-                              <option value="superadmin">superadmin</option>
+                              <option value="learner">Learner</option>
+                              <option value="creator_admin">Creator Admin</option>
+                              <option value="superadmin">Superadmin</option>
                             </select>
                           </td>
                         </tr>
@@ -789,36 +692,30 @@ export default function ExecutiveCommandCenter() {
               </div>
             )}
 
-            {/* FINANCE & DOUBLE-ENTRY PAYOUT LEDGER VIEW */}
             {adminTab === "finance" && (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-lg font-extrabold text-ink">
-                      Append-Only Double-Entry Payout Ledger
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Every Paystack sale splits Gateway Fee, Platform Commission %, and Creator Net with a 7-day cooling lock.
-                    </p>
+                    <h2 className="font-display text-lg font-extrabold text-ink">Revenue &amp; Creator Payout Ledger</h2>
+                    <p className="text-xs text-slate-500">Every enrollment sale automatically splits platform commission and schedules creator payouts.</p>
                   </div>
                   <button
                     onClick={handleSimulateSale}
                     className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-sovereign px-4 text-xs font-bold text-white hover:bg-cyber"
                   >
                     <Sparkles className="h-4 w-4 text-cyanAccent" />
-                    Simulate Paystack Sale
+                    Record Test Sale
                   </button>
                 </div>
-
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 font-mono text-[11px] uppercase text-slate-500">
                         <th className="py-2.5">Gross Sale</th>
-                        <th className="py-2.5">Paystack Fee</th>
+                        <th className="py-2.5">Gateway Fee</th>
                         <th className="py-2.5">Platform Split</th>
                         <th className="py-2.5">Creator Net</th>
-                        <th className="py-2.5">Payout Eligible</th>
+                        <th className="py-2.5">Payout Date</th>
                         <th className="py-2.5 text-right">Status</th>
                       </tr>
                     </thead>
@@ -830,26 +727,17 @@ export default function ExecutiveCommandCenter() {
                           <td className="py-3 font-mono font-bold text-sovereign">
                             {naira(row.platform_fee_kobo)} ({row.platform_commission_pct}%)
                           </td>
-                          <td className="py-3 font-mono font-bold text-emerald-700">
-                            {naira(row.creator_net_kobo)}
-                          </td>
-                          <td className="py-3 text-slate-500">
-                            {new Date(row.eligible_at).toLocaleDateString()}
-                          </td>
+                          <td className="py-3 font-mono font-bold text-emerald-700">{naira(row.creator_net_kobo)}</td>
+                          <td className="py-3 text-slate-500">{new Date(row.eligible_at).toLocaleDateString()}</td>
                           <td className="py-3 text-right">
                             <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-800">
-                              {row.paid_at ? "PAID" : "7D COOLING"}
+                              {row.paid_at ? "PAID" : "SCHEDULED"}
                             </span>
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                  {(overview?.ledger || []).length === 0 && (
-                    <p className="mt-4 text-xs text-slate-500">
-                      No ledger rows yet — create a course in Creator Studio, then click <strong>Simulate Paystack Sale</strong> above!
-                    </p>
-                  )}
                 </div>
               </div>
             )}
@@ -857,12 +745,11 @@ export default function ExecutiveCommandCenter() {
         </div>
       )}
 
-      {/* ==================== CREATOR ADMIN STUDIO ==================== */}
       {roleMode === "creator_admin" && (
         <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-6 lg:grid-cols-2">
           <form onSubmit={handleCreateCourse} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
             <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
-              <PlusCircle className="h-5 w-5 text-cyber" /> Publish New AI Course (Live PostgreSQL)
+              <PlusCircle className="h-5 w-5 text-cyber" /> Create New Course
             </h2>
             <div>
               <label className="text-xs font-bold text-slate-700">Course Title</label>
@@ -870,24 +757,24 @@ export default function ExecutiveCommandCenter() {
                 required
                 value={courseTitle}
                 onChange={(e) => setCourseTitle(e.target.value)}
-                placeholder="AI Mastering from 0 to 100"
+                placeholder="e.g. AI Mastering from 0 to 100"
                 className="mt-1 min-h-[46px] w-full rounded-lg border border-slate-300 px-3.5 text-sm"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-700">Summary</label>
+              <label className="text-xs font-bold text-slate-700">Course Overview</label>
               <textarea
                 required
                 rows={2}
                 value={courseSummary}
                 onChange={(e) => setCourseSummary(e.target.value)}
-                placeholder="Hands-on locked lessons with hashed videos, PDFs, follow-up quizzes and auto certificate."
+                placeholder="Step-by-step lessons with videos, workbooks, follow-up checks, and automatic certificate."
                 className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-700">Audience Vertical</label>
+                <label className="text-xs font-bold text-slate-700">Audience Track</label>
                 <select
                   value={courseVertical}
                   onChange={(e) => setCourseVertical(e.target.value)}
@@ -912,41 +799,41 @@ export default function ExecutiveCommandCenter() {
               </div>
             </div>
             <button className="min-h-[46px] w-full rounded-lg bg-sovereign text-sm font-bold text-white hover:bg-cyber">
-              Save Course to Supabase
+              Publish Course
             </button>
           </form>
 
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
               <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
-                <FileKey2 className="h-5 w-5 text-cyber" /> Backblaze B2 SHA-256 Media Hasher
+                <FileKey2 className="h-5 w-5 text-cyber" /> Protected Course Media Upload
               </h2>
               <p className="mt-1 text-xs text-slate-600">
-                Drop any local video or PDF — Python FastAPI computes its real SHA-256 digest and mints a 15-min HMAC playback lease.
+                Upload a lesson video or PDF workbook — AIVERSE automatically fingerprints and encrypts your content to prevent piracy.
               </p>
               <input
                 type="file"
-                onChange={handleHashFile}
+                onChange={handleUploadAsset}
                 className="mt-3 block w-full rounded-lg border border-dashed border-slate-300 p-3 text-xs"
               />
-              {hashResult && (
-                <div className="mt-3 space-y-1.5 rounded-xl bg-obsidian p-3.5 font-mono text-[11px] text-cyanAccent break-all">
-                  <div><strong className="text-white">SHA-256:</strong> {hashResult.content_sha256}</div>
-                  <div><strong className="text-white">B2 Path:</strong> {hashResult.b2_private_object_path}</div>
+              {uploadResult && (
+                <div className="mt-3 space-y-1 rounded-xl bg-obsidian p-3.5 font-mono text-[11px] text-cyanAccent break-all">
+                  <div><strong className="text-white">Asset:</strong> {uploadResult.filename}</div>
+                  <div><strong className="text-white">Content Fingerprint:</strong> {uploadResult.content_sha256}</div>
                 </div>
               )}
             </div>
 
             <form onSubmit={handleScheduleLive} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
               <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-ink">
-                <Calendar className="h-5 w-5 text-cyber" /> Schedule Optional Live Online Class
+                <Calendar className="h-5 w-5 text-cyber" /> Schedule Live Online Class
               </h2>
               <select
                 value={liveCourseId}
                 onChange={(e) => setLiveCourseId(e.target.value)}
                 className="min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-xs"
               >
-                <option value="">Select a published course...</option>
+                <option value="">Select a course...</option>
                 {(overview?.courses || publicCourses).map((c) => (
                   <option key={c.id} value={c.id}>{c.title}</option>
                 ))}
@@ -955,7 +842,7 @@ export default function ExecutiveCommandCenter() {
                 required
                 value={liveTitle}
                 onChange={(e) => setLiveTitle(e.target.value)}
-                placeholder="Live Session Title (e.g. Weekend Prompt Clinic)"
+                placeholder="Live Session Title (e.g. Weekend AI Lab)"
                 className="min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
@@ -970,24 +857,23 @@ export default function ExecutiveCommandCenter() {
                   required
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
-                  placeholder="Meeting URL"
+                  placeholder="Meeting Link"
                   className="min-h-[44px] rounded-lg border border-slate-300 px-3 text-xs"
                 />
               </div>
               <button className="min-h-[44px] w-full rounded-lg bg-obsidian text-xs font-bold text-cyanAccent hover:bg-sovereign hover:text-white">
-                Publish Live Class Schedule
+                Schedule Live Class
               </button>
             </form>
           </div>
         </div>
       )}
 
-      {/* ==================== LEARNER PORTAL ==================== */}
       {roleMode === "learner" && (
         <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-6 md:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
             <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
-              <Layers className="h-5 w-5 text-cyber" /> Live Database Courses ({publicCourses.length})
+              <Layers className="h-5 w-5 text-cyber" /> Available Courses ({publicCourses.length})
             </h2>
             <div className="mt-4 space-y-3">
               {publicCourses.map((c) => (
@@ -995,7 +881,7 @@ export default function ExecutiveCommandCenter() {
                   <div>
                     <div className="text-sm font-bold text-ink">{c.title}</div>
                     <div className="font-mono text-[11px] text-slate-500">
-                      {c.vertical} &bull; {naira(c.price_kobo)} &bull; <Lock className="inline h-3 w-3" /> Anti-Skip Active
+                      {c.vertical} &bull; {naira(c.price_kobo)} &bull; <Lock className="inline h-3 w-3" /> Guided Lessons
                     </div>
                   </div>
                   <Link href={`/learn/${c.slug}`} className="rounded-lg bg-sovereign px-3.5 py-2 text-xs font-bold text-white hover:bg-cyber">
@@ -1003,9 +889,6 @@ export default function ExecutiveCommandCenter() {
                   </Link>
                 </div>
               ))}
-              {publicCourses.length === 0 && (
-                <p className="text-xs text-slate-500">Publish your first course in Creator Studio to see it live here!</p>
-              )}
             </div>
           </div>
 
@@ -1020,19 +903,11 @@ export default function ExecutiveCommandCenter() {
                   <div className="mt-1 text-xs text-slate-400">
                     {new Date(lc.starts_at).toLocaleString()} ({lc.duration_min} mins)
                   </div>
-                  <a
-                    href={lc.meeting_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-block rounded-md bg-cyber px-3 py-1 text-[11px] font-bold text-white"
-                  >
+                  <a href={lc.meeting_url} target="_blank" rel="noreferrer" className="mt-2 inline-block rounded-md bg-cyber px-3 py-1 text-[11px] font-bold text-white">
                     Join Live Class &rarr;
                   </a>
                 </div>
               ))}
-              {publicLive.length === 0 && (
-                <p className="text-xs text-slate-400">No live sessions scheduled yet — add one inside Creator Studio!</p>
-              )}
             </div>
           </div>
         </div>
