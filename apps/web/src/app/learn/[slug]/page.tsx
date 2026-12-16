@@ -1,9 +1,11 @@
 "use client";
 
-import { useParams } from "next/navigation";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { CheckCircle2, KeyRound, Lock, Play, ShieldAlert, Unlock } from "lucide-react";
+import { Award, CheckCircle2, KeyRound, Lock, Play, ShieldAlert, Unlock } from "lucide-react";
 import { SAMPLE_COURSES } from "@/lib/catalog";
+import { supabase } from "@/lib/supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
@@ -22,11 +24,14 @@ interface MediaLeaseResult {
 
 export default function LockedPlayerPage() {
   const params = useParams<{ slug: string }>();
+  const router = useRouter();
   const course = SAMPLE_COURSES.find((c) => c.slug === params.slug) || SAMPLE_COURSES[0];
 
+  const [activeLesson, setActiveLesson] = useState<number>(1);
   const [progress, setProgress] = useState<ProgressResult | null>(null);
   const [lease, setLease] = useState<MediaLeaseResult | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<string>("");
+  const [certPath, setCertPath] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -42,14 +47,14 @@ export default function LockedPlayerPage() {
           "X-Dev-User-Id": "learner-001",
         },
         body: JSON.stringify({
-          lesson_id: "lesson-01",
+          lesson_id: `lesson-0${activeLesson}`,
           content_sha256: course.sampleSha256,
         }),
       });
       if (!res.ok) throw new Error(`API returned ${res.status}`);
       setLease(await res.json());
     } catch {
-      setErrorMsg("Could not reach FastAPI at http://localhost:8000. Make sure Terminal 1 is running uvicorn.");
+      setErrorMsg("Could not reach FastAPI at http://localhost:8000.");
     } finally {
       setLoading(false);
     }
@@ -79,7 +84,36 @@ export default function LockedPlayerPage() {
       if (!res.ok) throw new Error(`API returned ${res.status}`);
       setProgress(await res.json());
     } catch {
-      setErrorMsg("Could not reach FastAPI at http://localhost:8000. Make sure Terminal 1 is running uvicorn.");
+      setErrorMsg("Could not reach FastAPI at http://localhost:8000.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleMintCertificate() {
+    setErrorMsg("");
+    setLoading(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) {
+        setErrorMsg("Sign in at /login first so your certificate is minted under your real Supabase profile!");
+        setLoading(false);
+        return;
+      }
+      const res = await fetch(`${API_URL}/certificates/issue`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({ course_slug: params.slug }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.detail || "Could not mint certificate");
+      setCertPath(json.verify_path);
+      router.push(json.verify_path);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Certificate minting failed");
     } finally {
       setLoading(false);
     }
@@ -92,7 +126,7 @@ export default function LockedPlayerPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs font-bold uppercase text-cyber">
-            Live Anti-Skip &amp; Hashed B2 Security Demo
+            Live Anti-Skip &amp; Hashed B2 Security Workspace
           </p>
           <h1 className="font-display text-2xl font-extrabold text-ink">{course.title}</h1>
         </div>
@@ -109,13 +143,18 @@ export default function LockedPlayerPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Locked Syllabus */}
+        {/* Left: Clickable Sequential Locked Syllabus */}
         <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card lg:col-span-3">
           <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-sovereign">
             Sequential Syllabus
           </h2>
           <div className="mt-4 space-y-3">
-            <div className="rounded-xl border border-cyber bg-teal-50/70 p-3">
+            <button
+              onClick={() => setActiveLesson(1)}
+              className={`w-full rounded-xl border p-3 text-left transition ${
+                activeLesson === 1 ? "border-cyber bg-teal-50/70" : "border-slate-200 bg-white"
+              }`}
+            >
               <div className="flex items-center gap-2 text-xs font-bold text-sovereign">
                 {lesson2Unlocked ? (
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -124,16 +163,18 @@ export default function LockedPlayerPage() {
                 )}
                 01. Core AI Foundations
               </div>
-              <p className="mt-1 text-[11px] text-slate-600">
-                10-min Video + Follow-Up Quiz (85% watch required)
-              </p>
-            </div>
+              <p className="mt-1 text-[11px] text-slate-600">Video + Follow-Up Quiz (85% watch)</p>
+            </button>
 
-            <div
-              className={`rounded-xl border p-3 transition ${
+            <button
+              disabled={!lesson2Unlocked}
+              onClick={() => setActiveLesson(2)}
+              className={`w-full rounded-xl border p-3 text-left transition ${
                 lesson2Unlocked
-                  ? "border-emerald-300 bg-emerald-50"
-                  : "border-slate-200 bg-slate-50 opacity-80"
+                  ? activeLesson === 2
+                    ? "border-emerald-500 bg-emerald-50"
+                    : "border-emerald-300 bg-emerald-50/60 hover:bg-emerald-50"
+                  : "cursor-not-allowed border-slate-200 bg-slate-50 opacity-75"
               }`}
             >
               <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
@@ -145,18 +186,30 @@ export default function LockedPlayerPage() {
                 02. Deploying Your AI Agent
               </div>
               <p className="mt-1 text-[11px] text-slate-500">
-                {lesson2Unlocked
-                  ? "Unlocked by Python FastAPI!"
-                  : "Locked until Lesson 01 passes"}
+                {lesson2Unlocked ? "Unlocked! Click to open" : "Locked until Lesson 01 passes"}
               </p>
-            </div>
+            </button>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 opacity-70">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-500">
-                <Lock className="h-4 w-4 text-slate-400" />
-                03. Final Auto-Certificate
+            <div
+              className={`rounded-xl border p-3 ${
+                lesson2Unlocked ? "border-teal-300 bg-teal-50/60" : "border-slate-200 bg-slate-50 opacity-70"
+              }`}
+            >
+              <div className="flex items-center gap-2 text-xs font-bold text-sovereign">
+                <Award className="h-4 w-4 text-cyber" />
+                03. Verified Auto-Certificate
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">Issued strictly at 100%</p>
+              {lesson2Unlocked ? (
+                <button
+                  disabled={loading}
+                  onClick={handleMintCertificate}
+                  className="mt-2 w-full rounded-lg bg-sovereign py-2 text-[11px] font-bold text-white hover:bg-cyber"
+                >
+                  Mint SHA-256 Certificate &rarr;
+                </button>
+              ) : (
+                <p className="mt-1 text-[11px] text-slate-400">Issued strictly after verification</p>
+              )}
             </div>
           </div>
         </aside>
@@ -165,7 +218,7 @@ export default function LockedPlayerPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card lg:col-span-6">
           <div className="relative overflow-hidden rounded-xl bg-obsidian p-6 text-white">
             <div className="flex items-center justify-between font-mono text-[11px] text-cyanAccent">
-              <span>BACKBLAZE B2 HASHED HLS &bull; 720p ADAPTIVE</span>
+              <span>LESSON 0{activeLesson} &bull; BACKBLAZE B2 HASHED HLS</span>
               <span>AES-128</span>
             </div>
 
@@ -174,7 +227,9 @@ export default function LockedPlayerPage() {
                 Forensic Watermark: {lease?.watermark_identity || "learner@aiverse.local"}
               </p>
               <p className="mt-2 text-sm text-slate-300">
-                Click below to mint a 15-min HMAC-SHA256 URL from FastAPI or test Anti-Skip:
+                {activeLesson === 1
+                  ? "Mint a 15-min HMAC URL from FastAPI or test Skip-Cheat vs. 90% Genuine Watch:"
+                  : "Welcome to Lesson 02! You passed Lesson 01's anti-skip gate and can now mint your SHA-256 certificate."}
               </p>
             </div>
 
@@ -233,6 +288,11 @@ export default function LockedPlayerPage() {
               <strong>Live FastAPI Signed URL:</strong> {lease.manifest_url}
             </div>
           )}
+          {certPath && (
+            <div className="mt-3 rounded-xl bg-emerald-50 p-3 text-xs font-bold text-emerald-700">
+              Certificate minted! <Link href={certPath} className="underline">Open Verified Certificate &rarr;</Link>
+            </div>
+          )}
         </section>
 
         {/* Right: Mandatory Follow-Up Checkpoint */}
@@ -240,6 +300,22 @@ export default function LockedPlayerPage() {
           <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-sovereign">
             Mandatory Follow-Up Quiz
           </h2>
+
+          {lesson2Unlocked && (
+            <div className="mt-3 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                Quiz Passed! Lesson 02 Unlocked
+              </div>
+              <button
+                onClick={() => setActiveLesson(2)}
+                className="mt-2 w-full rounded-lg bg-emerald-600 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700"
+              >
+                Continue to Lesson 02 &rarr;
+              </button>
+            </div>
+          )}
+
           <p className="mt-3 text-xs font-semibold text-ink">
             Why does AIVERSE merge watch intervals on the Python server?
           </p>

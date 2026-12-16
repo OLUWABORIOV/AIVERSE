@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     app_name: str = "AIVERSE Core API"
-    version: str = "0.2.0"
+    version: str = "0.3.0"
     environment: str = "development"
     allow_dev_auth_bypass: bool = True
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     media_hmac_secret: str = "dev-only-hmac-secret-replace-in-prod"
     media_token_ttl_seconds: int = 900
 
+    paystack_secret_key: str = "sk_test_replace_me"
     default_platform_commission_pct: float = 25.0
 
     model_config = SettingsConfigDict(
