@@ -1,0 +1,7 @@
+name = "aiverse-media-edge"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+B2_ORIGIN_URL = "https://f005.backblazeb2.com/file/aiverse-media-vault"
+# Set MEDIA_HMAC_SECRET using: npx wrangler secret put MEDIA_HMAC_SECRET
