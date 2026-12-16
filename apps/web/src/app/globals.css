@@ -3,21 +3,40 @@
 @tailwind utilities;
 
 :root {
-  --color-obsidian: #0B1120;
+  --color-obsidian: #070B14;
   --color-sovereign: #0F4C5C;
   --color-cyber: #0D9488;
-  --color-cyan: #06B6D4;
+  --color-cyan: #22D3EE;
+  --color-sand: #F6F3EC;
+  --color-terracotta: #C86D3B;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #F8FAFC;
-  color: #0F172A;
+  background-color: #F6F3EC;
+  color: #11151E;
 }
 
 .blueprint-grid {
-  background-color: #0B1120;
+  background-color: #070B14;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 40px 40px;
+    radial-gradient(circle at 78% 18%, rgba(34, 211, 238, 0.14), transparent 42%),
+    radial-gradient(circle at 18% 82%, rgba(15, 76, 92, 0.28), transparent 48%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+.editorial-rule {
+  border-color: #E2DCD0;
+}
+
+.dark-glass {
+  background: rgba(14, 21, 37, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
