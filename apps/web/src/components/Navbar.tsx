@@ -130,7 +130,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/signup"
-                className="inline-flex min-h-[40px] items-center rounded-full bg-cyanAccent px-4.5 px-5 text-xs font-bold text-obsidian transition hover:bg-white"
+                className="inline-flex min-h-[40px] items-center rounded-full bg-cyanAccent px-5 text-xs font-bold text-obsidian transition hover:bg-white"
               >
                 Get Started
               </Link>

@@ -177,7 +177,9 @@ export default function ExecutiveCommandCenter() {
     try {
       await fn();
     } catch {
-      setNotice("Action could not complete — check that the backend server is running and try again.");
+      setNotice(
+        "Action could not complete — check that the backend server is running and try again."
+      );
     }
   }
 
@@ -191,7 +193,9 @@ export default function ExecutiveCommandCenter() {
         body: JSON.stringify({ approve, platform_commission_pct: pct }),
       });
       const json = await res.json();
-      setNotice(res.ok ? `${json.message} (Platform split: ${pct}%)` : json.detail || "Review failed");
+      setNotice(
+        res.ok ? `${json.message} (Platform split: ${pct}%)` : json.detail || "Review failed"
+      );
       await refreshData(token);
     });
   }
@@ -237,7 +241,11 @@ export default function ExecutiveCommandCenter() {
         body: JSON.stringify({ course_id: targetCourse.id, commission_pct: 25.0 }),
       });
       const json = await res.json();
-      setNotice(res.ok ? "Test sale recorded and revenue split calculated!" : json.detail || "Sale test failed");
+      setNotice(
+        res.ok
+          ? "Test sale recorded and revenue split calculated!"
+          : json.detail || "Sale test failed"
+      );
       await refreshData(token);
     });
   }
@@ -257,7 +265,11 @@ export default function ExecutiveCommandCenter() {
         }),
       });
       const json = await res.json();
-      setNotice(res.ok ? `Course "${json.course.title}" published!` : json.detail || "Could not publish course");
+      setNotice(
+        res.ok
+          ? `Course "${json.course.title}" published!`
+          : json.detail || "Could not publish course"
+      );
       if (res.ok) {
         setCourseTitle("");
         setCourseSummary("");
@@ -282,7 +294,9 @@ export default function ExecutiveCommandCenter() {
         }),
       });
       const json = await res.json();
-      setNotice(res.ok ? `Live session "${json.live_class.title}" scheduled!` : json.detail || "Scheduling failed");
+      setNotice(
+        res.ok ? `Live session "${json.live_class.title}" scheduled!` : json.detail || "Scheduling failed"
+      );
       if (res.ok) {
         setLiveTitle("");
         await refreshData(token);
@@ -323,24 +337,25 @@ export default function ExecutiveCommandCenter() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-72px)] bg-ice">
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-3">
+    <div className="min-h-[calc(100vh-74px)] bg-sand">
+      {/* Command Bar */}
+      <div className="border-b border-stoneLine bg-parchment/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-3.5">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-3 py-1 font-mono text-[11px] font-bold uppercase text-cyanAccent">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-cyanAccent">
               <ShieldCheck className="h-3.5 w-3.5" />
               {myRole.replace("_", " ")}
             </span>
             <button
               onClick={() => refreshData(token)}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stoneLine bg-white px-3.5 text-xs font-semibold text-espresso transition hover:border-sovereign"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin text-cyber" : ""}`} />
               Refresh
             </button>
           </div>
 
-          <div className="flex gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex gap-1.5 rounded-full border border-stoneLine bg-sand p-1">
             {(
               [
                 { id: "superadmin", label: "Admin Console" },
@@ -351,10 +366,10 @@ export default function ExecutiveCommandCenter() {
               <button
                 key={r.id}
                 onClick={() => setRoleMode(r.id)}
-                className={`min-h-[36px] rounded-lg px-3.5 text-xs font-bold transition ${
+                className={`min-h-[36px] rounded-full px-4 text-xs font-bold transition ${
                   roleMode === r.id
                     ? "bg-obsidian text-cyanAccent shadow-sm"
-                    : "text-slate-600 hover:text-ink"
+                    : "text-slate-600 hover:text-espresso"
                 }`}
               >
                 {r.label}
@@ -365,34 +380,57 @@ export default function ExecutiveCommandCenter() {
       </div>
 
       {notice && (
-        <div className="mx-auto mt-4 max-w-[1320px] px-5">
-          <div className="flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-xs font-bold text-sovereign">
+        <div className="mx-auto mt-5 max-w-[1320px] px-5">
+          <div className="flex items-center justify-between rounded-2xl border border-teal-200 bg-teal-50 px-5 py-3 text-xs font-bold text-sovereign shadow-card">
             <span>{notice}</span>
-            <button onClick={() => setNotice("")} className="text-slate-400 hover:text-ink">&times;</button>
+            <button onClick={() => setNotice("")} className="text-slate-500 hover:text-espresso">
+              &times;
+            </button>
           </div>
         </div>
       )}
 
       {roleMode === "superadmin" && (
-        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-6 lg:grid-cols-12">
-          <aside className="rounded-2xl bg-obsidian p-4 text-slate-200 shadow-card lg:col-span-3 lg:self-start">
-            <div className="border-b border-slate-800 pb-3">
+        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 lg:grid-cols-12">
+          <aside className="rounded-3xl border border-white/10 bg-obsidian p-5 text-slate-200 shadow-atelier lg:col-span-3 lg:self-start">
+            <div className="border-b border-white/10 pb-4">
               <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
                 Governance Console
               </div>
-              <div className="mt-0.5 font-display text-base font-extrabold text-white">
-                Superadmin HQ
+              <div className="mt-1 font-display text-lg font-extrabold text-white">
+                Superadmin{" "}
+                <span className="font-serif italic font-normal text-cyanAccent">HQ</span>
               </div>
             </div>
 
-            <nav className="mt-3 space-y-1">
+            <nav className="mt-4 space-y-1.5">
               {(
                 [
                   { id: "overview", label: "Executive Overview", icon: Activity, badge: null },
-                  { id: "approvals", label: "Creator Approvals", icon: UserCheck, badge: m?.pending_applications ?? 0 },
-                  { id: "courses", label: "Course Moderation", icon: BookOpen, badge: m?.total_courses ?? 0 },
-                  { id: "users", label: "Users & Roles", icon: Users, badge: m?.total_users ?? 0 },
-                  { id: "finance", label: "Finance & Payouts", icon: Banknote, badge: overview?.ledger.length ?? 0 },
+                  {
+                    id: "approvals",
+                    label: "Creator Approvals",
+                    icon: UserCheck,
+                    badge: m?.pending_applications ?? 0,
+                  },
+                  {
+                    id: "courses",
+                    label: "Course Moderation",
+                    icon: BookOpen,
+                    badge: m?.total_courses ?? 0,
+                  },
+                  {
+                    id: "users",
+                    label: "Users & Roles",
+                    icon: Users,
+                    badge: m?.total_users ?? 0,
+                  },
+                  {
+                    id: "finance",
+                    label: "Finance & Payouts",
+                    icon: Banknote,
+                    badge: overview?.ledger.length ?? 0,
+                  },
                 ] as { id: AdminSection; label: string; icon: typeof Activity; badge: number | null }[]
               ).map((item) => {
                 const Icon = item.icon;
@@ -401,8 +439,10 @@ export default function ExecutiveCommandCenter() {
                   <button
                     key={item.id}
                     onClick={() => setAdminTab(item.id)}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-xs font-bold transition ${
-                      active ? "bg-sovereign text-white shadow-sm" : "text-slate-300 hover:bg-slate-800/80 hover:text-white"
+                    className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-bold transition ${
+                      active
+                        ? "bg-sovereign text-white shadow-sm"
+                        : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
@@ -410,7 +450,13 @@ export default function ExecutiveCommandCenter() {
                       {item.label}
                     </span>
                     {item.badge !== null && (
-                      <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${active ? "bg-obsidian text-cyanAccent" : "bg-slate-800 text-slate-300"}`}>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                          active
+                            ? "bg-obsidian text-cyanAccent"
+                            : "bg-white/10 text-slate-300"
+                        }`}
+                      >
                         {item.badge}
                       </span>
                     )}
@@ -419,11 +465,11 @@ export default function ExecutiveCommandCenter() {
               })}
             </nav>
 
-            <div className="mt-6 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 text-[11px]">
-              <div className="font-mono text-[10px] font-bold uppercase text-cyanAccent">
+            <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-[11px]">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-cyanAccent">
                 Platform Safeguards
               </div>
-              <ul className="mt-2 space-y-1.5 text-slate-300">
+              <ul className="mt-2.5 space-y-2 text-slate-300">
                 <li className="flex items-center justify-between">
                   <span>Role Isolation</span>
                   <span className="font-mono text-emerald-400">Active</span>
@@ -446,30 +492,50 @@ export default function ExecutiveCommandCenter() {
 
           <main className="space-y-6 lg:col-span-9">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-2xl bg-obsidian p-5 text-white shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-cyanAccent">Gross Revenue</div>
-                <div className="mt-2 font-display text-2xl font-extrabold">{naira(m?.gmv_kobo ?? 0)}</div>
+              <div className="rounded-3xl border border-white/10 bg-obsidian p-5 text-white shadow-atelier">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
+                  Gross Revenue
+                </div>
+                <div className="mt-2 font-display text-2xl font-extrabold">
+                  {naira(m?.gmv_kobo ?? 0)}
+                </div>
                 <div className="mt-1 text-[11px] text-slate-400">
-                  Platform Share: <strong className="text-emerald-400">{naira(m?.platform_commission_kobo ?? 0)}</strong>
+                  Platform Share:{" "}
+                  <strong className="text-emerald-400">
+                    {naira(m?.platform_commission_kobo ?? 0)}
+                  </strong>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">Registered Accounts</div>
-                <div className="mt-2 font-display text-2xl font-extrabold text-ink">{m?.total_users ?? 0}</div>
+              <div className="rounded-3xl border border-stoneLine bg-white p-5 shadow-card">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                  Registered Accounts
+                </div>
+                <div className="mt-2 font-display text-2xl font-extrabold text-espresso">
+                  {m?.total_users ?? 0}
+                </div>
                 <div className="mt-1 text-[11px] text-slate-500">
-                  {m?.learners ?? 0} Learners &bull; {m?.creators ?? 0} Creators &bull; {m?.superadmins ?? 0} Admin
+                  {m?.learners ?? 0} Learners &bull; {m?.creators ?? 0} Creators &bull;{" "}
+                  {m?.superadmins ?? 0} Admin
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">Pending Approvals</div>
-                <div className="mt-2 font-display text-2xl font-extrabold text-amber-600">{m?.pending_applications ?? 0}</div>
-                <div className="mt-1 text-[11px] text-slate-500">Awaiting review &amp; payout split</div>
+              <div className="rounded-3xl border border-stoneLine bg-white p-5 shadow-card">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                  Pending Approvals
+                </div>
+                <div className="mt-2 font-display text-2xl font-extrabold text-terracotta">
+                  {m?.pending_applications ?? 0}
+                </div>
+                <div className="mt-1 text-[11px] text-slate-500">
+                  Awaiting review &amp; payout split
+                </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase text-slate-500">Active Catalog</div>
+              <div className="rounded-3xl border border-stoneLine bg-white p-5 shadow-card">
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                  Active Catalog
+                </div>
                 <div className="mt-2 font-display text-2xl font-extrabold text-sovereign">
                   {m?.published_courses ?? 0} / {m?.total_courses ?? 0}
                 </div>
@@ -481,19 +547,29 @@ export default function ExecutiveCommandCenter() {
 
             {adminTab === "overview" && (
               <div className="grid gap-6 md:grid-cols-2">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+                <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-extrabold text-ink">Recent Creator Applications</h2>
-                    <button onClick={() => setAdminTab("approvals")} className="text-xs font-bold text-cyber hover:underline">
+                    <h2 className="font-display text-base font-extrabold text-espresso">
+                      Recent Creator Applications
+                    </h2>
+                    <button
+                      onClick={() => setAdminTab("approvals")}
+                      className="text-xs font-bold text-sovereign hover:underline"
+                    >
                       View All &rarr;
                     </button>
                   </div>
                   <div className="mt-4 space-y-3">
                     {(overview?.applications || []).slice(0, 3).map((a) => (
-                      <div key={a.id} className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 p-3">
+                      <div
+                        key={a.id}
+                        className="flex items-center justify-between rounded-2xl border border-stoneLine bg-parchment p-3.5"
+                      >
                         <div>
-                          <div className="text-xs font-bold text-ink">{a.sample_topic}</div>
-                          <div className="text-[11px] text-slate-500">{a.profiles?.email} &bull; {a.bank_name || "No bank"}</div>
+                          <div className="text-xs font-bold text-espresso">{a.sample_topic}</div>
+                          <div className="text-[11px] text-slate-500">
+                            {a.profiles?.email} &bull; {a.bank_name || "No bank"}
+                          </div>
                         </div>
                         <span className="rounded-full bg-teal-100 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">
                           {a.status}
@@ -503,32 +579,39 @@ export default function ExecutiveCommandCenter() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-extrabold text-ink">Revenue &amp; Payout Split</h2>
+                <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-display text-base font-extrabold text-espresso">
+                      Revenue &amp; Payout Split
+                    </h2>
                     <button
                       onClick={handleSimulateSale}
-                      className="inline-flex items-center gap-1 rounded-lg bg-sovereign px-3 py-1.5 text-[11px] font-bold text-white hover:bg-cyber"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-sovereign"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-cyanAccent" />
                       Record Test Sale
                     </button>
                   </div>
-                  <p className="mt-2 text-xs text-slate-600">
-                    Automatically calculates payment gateway fees, platform commission (25%), and creator net payouts (75%) with a 7-day settlement window.
+                  <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
+                    Automatically calculates payment gateway fees, platform commission (25%), and
+                    creator net payouts (75%) with a 7-day settlement window.
                   </p>
-                  <div className="mt-4 space-y-2 text-xs">
+                  <div className="mt-5 space-y-2.5 text-xs">
                     <div className="flex justify-between">
                       <span className="text-slate-500">Platform Commission Retained</span>
-                      <strong className="text-sovereign">{naira(m?.platform_commission_kobo ?? 0)}</strong>
+                      <strong className="text-sovereign">
+                        {naira(m?.platform_commission_kobo ?? 0)}
+                      </strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">Creator Net Payable</span>
-                      <strong className="text-emerald-700">{naira(m?.creator_net_kobo ?? 0)}</strong>
+                      <strong className="text-emerald-700">
+                        {naira(m?.creator_net_kobo ?? 0)}
+                      </strong>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-sand">
                       <div className="flex h-full w-full">
-                        <div className="h-full w-1/4 bg-sovereign" />
+                        <div className="h-full w-1/4 bg-obsidian" />
                         <div className="h-full w-3/4 bg-cyber" />
                       </div>
                     </div>
@@ -538,16 +621,20 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "approvals" && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-lg font-extrabold text-ink">Creator Applications &amp; Commission Terms</h2>
+                  <h2 className="font-display text-lg font-extrabold text-espresso">
+                    Creator Applications &amp; Commission Terms
+                  </h2>
                   <div className="flex gap-1.5">
                     {["all", "pending", "approved", "rejected"].map((f) => (
                       <button
                         key={f}
                         onClick={() => setAppFilter(f)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-bold capitalize ${
-                          appFilter === f ? "bg-sovereign text-white" : "bg-slate-100 text-slate-600"
+                        className={`rounded-full px-3.5 py-1 text-[11px] font-bold capitalize transition ${
+                          appFilter === f
+                            ? "bg-obsidian text-cyanAccent"
+                            : "border border-stoneLine bg-parchment text-slate-600"
                         }`}
                       >
                         {f}
@@ -555,44 +642,78 @@ export default function ExecutiveCommandCenter() {
                     ))}
                   </div>
                 </div>
-                <div className="mt-5 space-y-3">
+                <div className="mt-5 space-y-3.5">
                   {filteredApps.map((a) => (
-                    <div key={a.id} className="rounded-xl border border-slate-200 bg-slate-50/80 p-4">
+                    <div
+                      key={a.id}
+                      className="rounded-2xl border border-stoneLine bg-parchment p-5"
+                    >
                       <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="space-y-1">
+                        <div className="space-y-1.5">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-extrabold text-ink">{a.sample_topic}</span>
-                            <span className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                              a.status === "approved" ? "bg-emerald-100 text-emerald-700" : a.status === "rejected" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800"
-                            }`}>
+                            <span className="text-sm font-extrabold text-espresso">
+                              {a.sample_topic}
+                            </span>
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                                a.status === "approved"
+                                  ? "bg-emerald-100 text-emerald-700"
+                                  : a.status === "rejected"
+                                  ? "bg-rose-100 text-rose-700"
+                                  : "bg-terracottaSoft text-terracotta"
+                              }`}
+                            >
                               {a.status}
                             </span>
                           </div>
                           <div className="text-xs text-slate-600">
-                            <strong>{a.profiles?.full_name || a.profiles?.email}</strong> ({a.profiles?.email}) &bull;{" "}
-                            <a href={a.portfolio_url} target="_blank" rel="noreferrer" className="text-sovereign underline">Portfolio</a>
+                            <strong>{a.profiles?.full_name || a.profiles?.email}</strong> (
+                            {a.profiles?.email}) &bull;{" "}
+                            <a
+                              href={a.portfolio_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-semibold text-sovereign underline"
+                            >
+                              Portfolio
+                            </a>
                           </div>
                           <p className="text-xs text-slate-600">{a.bio}</p>
                           <div className="font-mono text-[11px] text-slate-500">
-                            Bank: {a.bank_name || "N/A"} &bull; Account: {a.account_number || "N/A"} &bull; Split: {a.platform_commission_pct}% Platform
+                            Bank: {a.bank_name || "N/A"} &bull; Account:{" "}
+                            {a.account_number || "N/A"} &bull; Split: {a.platform_commission_pct}%
+                            Platform
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <label className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                          <label className="flex items-center gap-1.5 rounded-full border border-stoneLine bg-white px-3 py-1.5 text-xs">
                             <span className="font-semibold text-slate-500">Platform %:</span>
                             <input
                               type="number"
                               min={0}
                               max={80}
-                              value={commissionInputs[a.id] ?? String(a.platform_commission_pct ?? 25)}
-                              onChange={(e) => setCommissionInputs((prev) => ({ ...prev, [a.id]: e.target.value }))}
-                              className="w-12 font-mono font-bold text-ink focus:outline-none"
+                              value={
+                                commissionInputs[a.id] ?? String(a.platform_commission_pct ?? 25)
+                              }
+                              onChange={(e) =>
+                                setCommissionInputs((prev) => ({
+                                  ...prev,
+                                  [a.id]: e.target.value,
+                                }))
+                              }
+                              className="w-12 font-mono font-bold text-espresso focus:outline-none"
                             />
                           </label>
-                          <button onClick={() => handleReview(a.id, true)} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700">
+                          <button
+                            onClick={() => handleReview(a.id, true)}
+                            className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-emerald-600 px-3.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                          >
                             <CheckCircle2 className="h-4 w-4" /> Approve
                           </button>
-                          <button onClick={() => handleReview(a.id, false)} className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-700">
+                          <button
+                            onClick={() => handleReview(a.id, false)}
+                            className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-rose-600 px-3.5 text-xs font-bold text-white transition hover:bg-rose-700"
+                          >
                             <XCircle className="h-4 w-4" /> Reject
                           </button>
                         </div>
@@ -604,17 +725,22 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "courses" && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-extrabold text-ink">Course Catalog Governance</h2>
-                  <button onClick={() => setRoleMode("creator_admin")} className="rounded-lg bg-sovereign px-3 py-1.5 text-xs font-bold text-white hover:bg-cyber">
+                  <h2 className="font-display text-lg font-extrabold text-espresso">
+                    Course Catalog Governance
+                  </h2>
+                  <button
+                    onClick={() => setRoleMode("creator_admin")}
+                    className="rounded-full bg-obsidian px-4 py-1.5 text-xs font-bold text-cyanAccent transition hover:bg-sovereign hover:text-white"
+                  >
                     + New Course
                   </button>
                 </div>
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 font-mono text-[11px] uppercase text-slate-500">
+                      <tr className="border-b border-stoneLine font-mono text-[11px] uppercase text-slate-500">
                         <th className="py-2.5">Title</th>
                         <th className="py-2.5">Track</th>
                         <th className="py-2.5">Price</th>
@@ -622,21 +748,39 @@ export default function ExecutiveCommandCenter() {
                         <th className="py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-stoneLine/60">
                       {(overview?.courses || []).map((c) => (
                         <tr key={c.id}>
-                          <td className="py-3 font-bold text-ink">
+                          <td className="py-3 font-bold text-espresso">
                             {c.title}
-                            {c.is_official && <span className="ml-2 rounded bg-obsidian px-1.5 py-0.5 font-mono text-[9px] text-cyanAccent">OFFICIAL</span>}
+                            {c.is_official && (
+                              <span className="ml-2 rounded-full bg-obsidian px-2 py-0.5 font-mono text-[9px] text-cyanAccent">
+                                OFFICIAL
+                              </span>
+                            )}
                           </td>
                           <td className="py-3 capitalize text-slate-600">{c.vertical}</td>
-                          <td className="py-3 font-mono font-bold text-sovereign">{naira(c.price_kobo)}</td>
-                          <td className="py-3">
-                            <span className="rounded-full bg-teal-50 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">{c.status}</span>
+                          <td className="py-3 font-mono font-bold text-sovereign">
+                            {naira(c.price_kobo)}
                           </td>
-                          <td className="py-3 text-right space-x-2">
-                            <button onClick={() => handleCourseStatus(c.id, "published")} className="rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white">Publish</button>
-                            <button onClick={() => handleCourseStatus(c.id, "suspended")} className="rounded-md bg-rose-100 px-2.5 py-1 text-[11px] font-bold text-rose-700">Suspend</button>
+                          <td className="py-3">
+                            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">
+                              {c.status}
+                            </span>
+                          </td>
+                          <td className="space-x-2 py-3 text-right">
+                            <button
+                              onClick={() => handleCourseStatus(c.id, "published")}
+                              className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white"
+                            >
+                              Publish
+                            </button>
+                            <button
+                              onClick={() => handleCourseStatus(c.id, "suspended")}
+                              className="rounded-full bg-rose-100 px-3 py-1 text-[11px] font-bold text-rose-700"
+                            >
+                              Suspend
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -647,37 +791,41 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "users" && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-lg font-extrabold text-ink">Accounts &amp; Role Permissions</h2>
+                  <h2 className="font-display text-lg font-extrabold text-espresso">
+                    Accounts &amp; Role Permissions
+                  </h2>
                   <input
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Search name or email..."
-                    className="min-h-[38px] rounded-lg border border-slate-300 px-3 text-xs"
+                    className="min-h-[38px] rounded-full border border-stoneLine bg-parchment px-4 text-xs focus:border-sovereign focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 font-mono text-[11px] uppercase text-slate-500">
+                      <tr className="border-b border-stoneLine font-mono text-[11px] uppercase text-slate-500">
                         <th className="py-2.5">Name</th>
                         <th className="py-2.5">Email</th>
                         <th className="py-2.5">Track</th>
                         <th className="py-2.5 text-right">Role</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-stoneLine/60">
                       {filteredUsers.map((u) => (
                         <tr key={u.id}>
-                          <td className="py-3 font-bold text-ink">{u.full_name || "Unnamed"}</td>
+                          <td className="py-3 font-bold text-espresso">
+                            {u.full_name || "Unnamed"}
+                          </td>
                           <td className="py-3 font-mono text-slate-600">{u.email}</td>
                           <td className="py-3 capitalize text-slate-600">{u.vertical}</td>
                           <td className="py-3 text-right">
                             <select
                               value={u.role}
                               onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs font-bold text-sovereign"
+                              className="rounded-full border border-stoneLine bg-parchment px-3 py-1 font-mono text-xs font-bold text-sovereign"
                             >
                               <option value="learner">Learner</option>
                               <option value="creator_admin">Creator Admin</option>
@@ -693,15 +841,20 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "finance" && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
+              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-lg font-extrabold text-ink">Revenue &amp; Creator Payout Ledger</h2>
-                    <p className="text-xs text-slate-500">Every enrollment sale automatically splits platform commission and schedules creator payouts.</p>
+                    <h2 className="font-display text-lg font-extrabold text-espresso">
+                      Revenue &amp; Creator Payout Ledger
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      Every enrollment sale automatically splits platform commission and schedules
+                      creator payouts.
+                    </p>
                   </div>
                   <button
                     onClick={handleSimulateSale}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-sovereign px-4 text-xs font-bold text-white hover:bg-cyber"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-obsidian px-4 text-xs font-bold text-white transition hover:bg-sovereign"
                   >
                     <Sparkles className="h-4 w-4 text-cyanAccent" />
                     Record Test Sale
@@ -710,7 +863,7 @@ export default function ExecutiveCommandCenter() {
                 <div className="mt-4 overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-200 font-mono text-[11px] uppercase text-slate-500">
+                      <tr className="border-b border-stoneLine font-mono text-[11px] uppercase text-slate-500">
                         <th className="py-2.5">Gross Sale</th>
                         <th className="py-2.5">Gateway Fee</th>
                         <th className="py-2.5">Platform Split</th>
@@ -719,18 +872,26 @@ export default function ExecutiveCommandCenter() {
                         <th className="py-2.5 text-right">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-stoneLine/60">
                       {(overview?.ledger || []).map((row) => (
                         <tr key={row.id}>
-                          <td className="py-3 font-mono font-bold text-ink">{naira(row.gross_kobo)}</td>
-                          <td className="py-3 font-mono text-slate-500">{naira(row.gateway_fee_kobo)}</td>
+                          <td className="py-3 font-mono font-bold text-espresso">
+                            {naira(row.gross_kobo)}
+                          </td>
+                          <td className="py-3 font-mono text-slate-500">
+                            {naira(row.gateway_fee_kobo)}
+                          </td>
                           <td className="py-3 font-mono font-bold text-sovereign">
                             {naira(row.platform_fee_kobo)} ({row.platform_commission_pct}%)
                           </td>
-                          <td className="py-3 font-mono font-bold text-emerald-700">{naira(row.creator_net_kobo)}</td>
-                          <td className="py-3 text-slate-500">{new Date(row.eligible_at).toLocaleDateString()}</td>
+                          <td className="py-3 font-mono font-bold text-emerald-700">
+                            {naira(row.creator_net_kobo)}
+                          </td>
+                          <td className="py-3 text-slate-500">
+                            {new Date(row.eligible_at).toLocaleDateString()}
+                          </td>
                           <td className="py-3 text-right">
-                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-800">
+                            <span className="rounded-full bg-terracottaSoft px-2.5 py-0.5 font-mono text-[10px] font-bold text-terracotta">
                               {row.paid_at ? "PAID" : "SCHEDULED"}
                             </span>
                           </td>
@@ -746,39 +907,42 @@ export default function ExecutiveCommandCenter() {
       )}
 
       {roleMode === "creator_admin" && (
-        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-6 lg:grid-cols-2">
-          <form onSubmit={handleCreateCourse} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
+        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 lg:grid-cols-2">
+          <form
+            onSubmit={handleCreateCourse}
+            className="space-y-4 rounded-3xl border border-stoneLine bg-white p-7 shadow-card"
+          >
+            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-espresso">
               <PlusCircle className="h-5 w-5 text-cyber" /> Create New Course
             </h2>
             <div>
-              <label className="text-xs font-bold text-slate-700">Course Title</label>
+              <label className="text-xs font-bold text-espresso">Course Title</label>
               <input
                 required
                 value={courseTitle}
                 onChange={(e) => setCourseTitle(e.target.value)}
                 placeholder="e.g. AI Mastering from 0 to 100"
-                className="mt-1 min-h-[46px] w-full rounded-lg border border-slate-300 px-3.5 text-sm"
+                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-stoneLine bg-parchment px-3.5 text-sm focus:border-sovereign focus:bg-white focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-slate-700">Course Overview</label>
+              <label className="text-xs font-bold text-espresso">Course Overview</label>
               <textarea
                 required
                 rows={2}
                 value={courseSummary}
                 onChange={(e) => setCourseSummary(e.target.value)}
                 placeholder="Step-by-step lessons with videos, workbooks, follow-up checks, and automatic certificate."
-                className="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm"
+                className="mt-1.5 w-full rounded-xl border border-stoneLine bg-parchment p-3 text-sm focus:border-sovereign focus:bg-white focus:outline-none"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-bold text-slate-700">Audience Track</label>
+                <label className="text-xs font-bold text-espresso">Audience Track</label>
                 <select
                   value={courseVertical}
                   onChange={(e) => setCourseVertical(e.target.value)}
-                  className="mt-1 min-h-[46px] w-full rounded-lg border border-slate-300 px-3 text-sm"
+                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-stoneLine bg-parchment px-3 text-sm"
                 >
                   <option value="student">Students</option>
                   <option value="business">Businesses</option>
@@ -788,54 +952,65 @@ export default function ExecutiveCommandCenter() {
                 </select>
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700">Price (NGN ₦)</label>
+                <label className="text-xs font-bold text-espresso">Price (NGN ₦)</label>
                 <input
                   type="number"
                   min={0}
                   value={coursePrice}
                   onChange={(e) => setCoursePrice(e.target.value)}
-                  className="mt-1 min-h-[46px] w-full rounded-lg border border-slate-300 px-3.5 text-sm"
+                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-stoneLine bg-parchment px-3.5 text-sm"
                 />
               </div>
             </div>
-            <button className="min-h-[46px] w-full rounded-lg bg-sovereign text-sm font-bold text-white hover:bg-cyber">
+            <button className="min-h-[48px] w-full rounded-full bg-obsidian text-sm font-bold text-white transition hover:bg-sovereign">
               Publish Course
             </button>
           </form>
 
           <div className="space-y-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-              <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
+            <div className="rounded-3xl border border-stoneLine bg-white p-7 shadow-card">
+              <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-espresso">
                 <FileKey2 className="h-5 w-5 text-cyber" /> Protected Course Media Upload
               </h2>
-              <p className="mt-1 text-xs text-slate-600">
-                Upload a lesson video or PDF workbook — AIVERSE automatically fingerprints and encrypts your content to prevent piracy.
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                Upload a lesson video or PDF workbook — AIVERSE automatically fingerprints and
+                encrypts your content to prevent piracy.
               </p>
               <input
                 type="file"
                 onChange={handleUploadAsset}
-                className="mt-3 block w-full rounded-lg border border-dashed border-slate-300 p-3 text-xs"
+                className="mt-4 block w-full rounded-2xl border border-dashed border-stoneLine bg-parchment p-3.5 text-xs"
               />
               {uploadResult && (
-                <div className="mt-3 space-y-1 rounded-xl bg-obsidian p-3.5 font-mono text-[11px] text-cyanAccent break-all">
-                  <div><strong className="text-white">Asset:</strong> {uploadResult.filename}</div>
-                  <div><strong className="text-white">Content Fingerprint:</strong> {uploadResult.content_sha256}</div>
+                <div className="mt-4 space-y-1 break-all rounded-2xl bg-obsidian p-4 font-mono text-[11px] text-cyanAccent">
+                  <div>
+                    <strong className="text-white">Asset:</strong> {uploadResult.filename}
+                  </div>
+                  <div>
+                    <strong className="text-white">Content Fingerprint:</strong>{" "}
+                    {uploadResult.content_sha256}
+                  </div>
                 </div>
               )}
             </div>
 
-            <form onSubmit={handleScheduleLive} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-              <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-ink">
+            <form
+              onSubmit={handleScheduleLive}
+              className="space-y-3 rounded-3xl border border-stoneLine bg-white p-7 shadow-card"
+            >
+              <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-espresso">
                 <Calendar className="h-5 w-5 text-cyber" /> Schedule Live Online Class
               </h2>
               <select
                 value={liveCourseId}
                 onChange={(e) => setLiveCourseId(e.target.value)}
-                className="min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-xs"
+                className="min-h-[44px] w-full rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
               >
                 <option value="">Select a course...</option>
                 {(overview?.courses || publicCourses).map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
                 ))}
               </select>
               <input
@@ -843,7 +1018,7 @@ export default function ExecutiveCommandCenter() {
                 value={liveTitle}
                 onChange={(e) => setLiveTitle(e.target.value)}
                 placeholder="Live Session Title (e.g. Weekend AI Lab)"
-                className="min-h-[44px] w-full rounded-lg border border-slate-300 px-3 text-xs"
+                className="min-h-[44px] w-full rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -851,17 +1026,17 @@ export default function ExecutiveCommandCenter() {
                   required
                   value={liveDate}
                   onChange={(e) => setLiveDate(e.target.value)}
-                  className="min-h-[44px] rounded-lg border border-slate-300 px-3 text-xs"
+                  className="min-h-[44px] rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
                 />
                 <input
                   required
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
                   placeholder="Meeting Link"
-                  className="min-h-[44px] rounded-lg border border-slate-300 px-3 text-xs"
+                  className="min-h-[44px] rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
                 />
               </div>
-              <button className="min-h-[44px] w-full rounded-lg bg-obsidian text-xs font-bold text-cyanAccent hover:bg-sovereign hover:text-white">
+              <button className="min-h-[46px] w-full rounded-full bg-obsidian text-xs font-bold text-cyanAccent transition hover:bg-sovereign hover:text-white">
                 Schedule Live Class
               </button>
             </form>
@@ -870,21 +1045,28 @@ export default function ExecutiveCommandCenter() {
       )}
 
       {roleMode === "learner" && (
-        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-6 md:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-card">
-            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-ink">
+        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 md:grid-cols-2">
+          <div className="rounded-3xl border border-stoneLine bg-white p-7 shadow-card">
+            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-espresso">
               <Layers className="h-5 w-5 text-cyber" /> Available Courses ({publicCourses.length})
             </h2>
             <div className="mt-4 space-y-3">
               {publicCourses.map((c) => (
-                <div key={c.id} className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5">
+                <div
+                  key={c.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-stoneLine bg-parchment p-4"
+                >
                   <div>
-                    <div className="text-sm font-bold text-ink">{c.title}</div>
-                    <div className="font-mono text-[11px] text-slate-500">
-                      {c.vertical} &bull; {naira(c.price_kobo)} &bull; <Lock className="inline h-3 w-3" /> Guided Lessons
+                    <div className="text-sm font-bold text-espresso">{c.title}</div>
+                    <div className="mt-0.5 font-mono text-[11px] text-slate-500">
+                      {c.vertical} &bull; {naira(c.price_kobo)} &bull;{" "}
+                      <Lock className="inline h-3 w-3" /> Guided Lessons
                     </div>
                   </div>
-                  <Link href={`/learn/${c.slug}`} className="rounded-lg bg-sovereign px-3.5 py-2 text-xs font-bold text-white hover:bg-cyber">
+                  <Link
+                    href={`/learn/${c.slug}`}
+                    className="shrink-0 rounded-full bg-obsidian px-4 py-2 text-xs font-bold text-white transition hover:bg-sovereign"
+                  >
                     Launch
                   </Link>
                 </div>
@@ -892,18 +1074,26 @@ export default function ExecutiveCommandCenter() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-obsidian p-6 text-white shadow-card">
-            <div className="flex items-center gap-2 font-mono text-xs font-bold text-cyanAccent">
-              <Calendar className="h-4 w-4" /> UPCOMING LIVE CLASSES ({publicLive.length})
+          <div className="blueprint-grid rounded-3xl border border-white/10 p-7 text-white shadow-atelier">
+            <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-cyanAccent">
+              <Calendar className="h-4 w-4" /> Upcoming Live Classes ({publicLive.length})
             </div>
             <div className="mt-4 space-y-3">
               {publicLive.map((lc) => (
-                <div key={lc.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3.5">
+                <div
+                  key={lc.id}
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm"
+                >
                   <div className="text-sm font-bold text-white">{lc.title}</div>
-                  <div className="mt-1 text-xs text-slate-400">
+                  <div className="mt-1 text-xs text-slate-300">
                     {new Date(lc.starts_at).toLocaleString()} ({lc.duration_min} mins)
                   </div>
-                  <a href={lc.meeting_url} target="_blank" rel="noreferrer" className="mt-2 inline-block rounded-md bg-cyber px-3 py-1 text-[11px] font-bold text-white">
+                  <a
+                    href={lc.meeting_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-block rounded-full bg-cyanAccent px-4 py-1.5 text-[11px] font-bold text-obsidian transition hover:bg-white"
+                  >
                     Join Live Class &rarr;
                   </a>
                 </div>
