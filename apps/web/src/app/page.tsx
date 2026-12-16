@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Award,
@@ -21,9 +21,11 @@ import {
   Wallet,
 } from "lucide-react";
 import {
+  CourseItem,
   FAQ_ITEMS,
   INSTRUCTORS,
   LIVE_WORKSHOPS,
+  LiveWorkshopItem,
   SAMPLE_COURSES,
   TESTIMONIALS,
   VERTICALS,
@@ -31,14 +33,108 @@ import {
   formatNaira,
 } from "@/lib/catalog";
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+function imageForVertical(vertical: string): string {
+  if (vertical === "business") return "/images/track-creative-media.jpg";
+  if (vertical === "government" || vertical === "school") return "/images/track-institution.jpg";
+  return "/images/track-ai-systems.jpg";
+}
+
 export default function HomePage() {
   const [selectedVertical, setSelectedVertical] = useState<VerticalId>("all");
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [courses, setCourses] = useState<CourseItem[]>(SAMPLE_COURSES);
+  const [workshops, setWorkshops] = useState<LiveWorkshopItem[]>(LIVE_WORKSHOPS);
+
+  useEffect(() => {
+    Promise.all([
+      fetch(`${API_URL}/courses`).then((r) => (r.ok ? r.json() : [])),
+      fetch(`${API_URL}/courses/live-classes`).then((r) => (r.ok ? r.json() : [])),
+    ])
+      .then(([apiCourses, apiLive]: [
+        Array<{
+          id: string;
+          slug: string;
+          title: string;
+          vertical: string;
+          price_kobo: number;
+          status?: string;
+          summary?: string;
+          is_official?: boolean;
+        }>,
+        Array<{
+          id: string;
+          course_id: string;
+          title: string;
+          starts_at: string;
+          duration_min: number;
+        }>
+      ]) => {
+        const sampleSlugs = new Set(SAMPLE_COURSES.map((c) => c.slug));
+        const livePublished: CourseItem[] = (apiCourses || [])
+          .filter((c) => (!c.status || c.status === "published") && !sampleSlugs.has(c.slug))
+          .map((c) => {
+            const vertical = (["student", "business", "government", "school", "kid"].includes(c.vertical)
+              ? c.vertical
+              : "student") as CourseItem["vertical"];
+            return {
+              slug: c.slug,
+              title: c.title,
+              vertical,
+              priceNgn: Math.round((c.price_kobo || 0) / 100),
+              lessonsCount: 10,
+              hasLiveClass: true,
+              creatorName: c.is_official ? "AIVERSE Official" : "Verified Creator",
+              isOfficial: Boolean(c.is_official),
+              summary: c.summary || "Applied AI course with anti-skip checkpoints and verifiable credential.",
+              sampleSha256: SAMPLE_COURSES[0].sampleSha256,
+              image: imageForVertical(vertical),
+              duration: "4h 00m",
+              level: "Live Catalog • Guided",
+              outcomes: ["Guided Steps", "Comprehension Gate", "SHA-256 Certificate"],
+            };
+          });
+
+        if (livePublished.length > 0) {
+          setCourses([...livePublished, ...SAMPLE_COURSES]);
+        }
+
+        const courseById = new Map((apiCourses || []).map((c) => [c.id, c]));
+        const liveMapped: LiveWorkshopItem[] = (apiLive || []).map((lc) => {
+          const linked = courseById.get(lc.course_id);
+          return {
+            id: lc.id,
+            title: lc.title,
+            dateLabel: new Date(lc.starts_at).toLocaleString("en-GB", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+            duration: `${lc.duration_min || 60} mins`,
+            mentor: linked?.is_official ? "AIVERSE Faculty" : "Verified Creator",
+            role: "Live Online Clinic",
+            track: linked?.vertical || "Applied AI",
+            seatsLeft: 18,
+            courseSlug: linked?.slug || SAMPLE_COURSES[0].slug,
+          };
+        });
+
+        if (liveMapped.length > 0) {
+          setWorkshops([...liveMapped, ...LIVE_WORKSHOPS]);
+        }
+      })
+      .catch(() => {
+        // Fallback to static sample catalog
+      });
+  }, []);
 
   const filtered =
     selectedVertical === "all"
-      ? SAMPLE_COURSES
-      : SAMPLE_COURSES.filter((c) => c.vertical === selectedVertical);
+      ? courses
+      : courses.filter((c) => c.vertical === selectedVertical);
 
   return (
     <main className="overflow-x-hidden">
@@ -461,7 +557,7 @@ export default function HomePage() {
               </p>
 
               <div className="mt-6 space-y-3.5">
-                {LIVE_WORKSHOPS.map((wk) => (
+                {workshops.map((wk) => (
                   <div
                     key={wk.id}
                     className="flex flex-col justify-between gap-4 rounded-2xl border border-stoneLine bg-parchment p-5 shadow-card sm:flex-row sm:items-center"

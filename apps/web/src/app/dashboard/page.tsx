@@ -94,7 +94,8 @@ function naira(kobo: number): string {
 }
 
 export default function ExecutiveCommandCenter() {
-  const [roleMode, setRoleMode] = useState<RoleMode>("superadmin");
+  const [roleMode, setRoleMode] = useState<RoleMode>("learner");
+  const [authChecked, setAuthChecked] = useState<boolean>(false);
   const [adminTab, setAdminTab] = useState<AdminSection>("overview");
   const [token, setToken] = useState<string | null>(null);
   const [myRole, setMyRole] = useState<string>("learner");
@@ -145,6 +146,7 @@ export default function ExecutiveCommandCenter() {
           const me = await meRes.json();
           setMyRole(me.role);
           if (me.role === "superadmin") {
+            setRoleMode("superadmin");
             const ovRes = await fetch(`${API_URL}/admin/overview`, {
               headers: { Authorization: `Bearer ${accessToken}` },
             });
@@ -153,13 +155,21 @@ export default function ExecutiveCommandCenter() {
               setOverview(data);
               if (data.courses.length > 0 && !liveCourseId) setLiveCourseId(data.courses[0].id);
             }
+          } else if (me.role === "creator_admin") {
+            setRoleMode("creator_admin");
+          } else {
+            setRoleMode("learner");
           }
         }
+      } else {
+        setMyRole("learner");
+        setRoleMode("learner");
       }
     } catch {
       setNotice("Temporarily unable to reach the server — please click Refresh in a moment.");
     } finally {
       setBusy(false);
+      setAuthChecked(true);
     }
   }
 
@@ -336,6 +346,85 @@ export default function ExecutiveCommandCenter() {
       p.full_name.toLowerCase().includes(userSearch.toLowerCase())
   );
 
+  const allowedModes: { id: RoleMode; label: string }[] =
+    myRole === "superadmin"
+      ? [
+          { id: "superadmin", label: "Admin Console" },
+          { id: "creator_admin", label: "Creator Studio" },
+          { id: "learner", label: "Learner Portal" },
+        ]
+      : myRole === "creator_admin"
+      ? [
+          { id: "creator_admin", label: "Creator Studio" },
+          { id: "learner", label: "Learner Portal" },
+        ]
+      : [{ id: "learner", label: "Learner Portal" }];
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-[calc(100vh-74px)] items-center justify-center bg-sand px-5 py-16">
+        <div className="w-full max-w-md rounded-3xl border border-stoneLine bg-white p-8 text-center shadow-card">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-obsidian text-cyanAccent">
+            <RefreshCw className="h-5 w-5 animate-spin" />
+          </div>
+          <h1 className="mt-4 font-display text-lg font-extrabold text-espresso">
+            Loading Your Command Center
+          </h1>
+          <p className="mt-1 text-xs text-slate-500">
+            Verifying your AIVERSE role and fetching live workspace data...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!token) {
+    return (
+      <div className="flex min-h-[calc(100vh-74px)] items-center justify-center bg-sand px-5 py-16">
+        <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-stoneLine bg-white shadow-atelier">
+          <div className="blueprint-grid px-8 py-8 text-white">
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyanAccent/30 bg-cyanAccent/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Role-Protected Workspace
+            </div>
+            <h1 className="mt-4 font-display text-2xl font-extrabold md:text-3xl">
+              Sign in to access your{" "}
+              <span className="font-serif italic font-normal text-cyanAccent">
+                AIVERSE Dashboard
+              </span>
+            </h1>
+            <p className="mt-2 text-sm text-slate-300">
+              Your dashboard adapts automatically to your account role — Learner Portal, Creator
+              Studio, or Superadmin HQ.
+            </p>
+          </div>
+          <div className="space-y-4 p-8">
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/login"
+                className="inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-obsidian px-6 text-xs font-bold text-white transition hover:bg-sovereign"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full border border-stoneLine bg-parchment px-6 text-xs font-bold text-espresso transition hover:border-sovereign"
+              >
+                Create Account
+              </Link>
+            </div>
+            <div className="border-t border-stoneLine pt-4 text-center text-xs text-slate-500">
+              Want to try the player first?{" "}
+              <Link href="/learn/ai-book-creation" className="font-bold text-sovereign hover:underline">
+                Launch Free AI Starter Track &rarr;
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-[calc(100vh-74px)] bg-sand">
       {/* Command Bar */}
@@ -356,13 +445,7 @@ export default function ExecutiveCommandCenter() {
           </div>
 
           <div className="flex gap-1.5 rounded-full border border-stoneLine bg-sand p-1">
-            {(
-              [
-                { id: "superadmin", label: "Admin Console" },
-                { id: "creator_admin", label: "Creator Studio" },
-                { id: "learner", label: "Learner Portal" },
-              ] as { id: RoleMode; label: string }[]
-            ).map((r) => (
+            {allowedModes.map((r) => (
               <button
                 key={r.id}
                 onClick={() => setRoleMode(r.id)}
@@ -390,7 +473,7 @@ export default function ExecutiveCommandCenter() {
         </div>
       )}
 
-      {roleMode === "superadmin" && (
+      {roleMode === "superadmin" && myRole === "superadmin" && (
         <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 lg:grid-cols-12">
           <aside className="rounded-3xl border border-white/10 bg-obsidian p-5 text-slate-200 shadow-atelier lg:col-span-3 lg:self-start">
             <div className="border-b border-white/10 pb-4">
@@ -906,7 +989,7 @@ export default function ExecutiveCommandCenter() {
         </div>
       )}
 
-      {roleMode === "creator_admin" && (
+      {roleMode === "creator_admin" && (myRole === "creator_admin" || myRole === "superadmin") && (
         <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 lg:grid-cols-2">
           <form
             onSubmit={handleCreateCourse}
@@ -1100,6 +1183,25 @@ export default function ExecutiveCommandCenter() {
               ))}
             </div>
           </div>
+
+          {myRole === "learner" && (
+            <div className="md:col-span-2 flex flex-col justify-between gap-4 rounded-3xl border border-stoneLine bg-parchment p-6 shadow-card sm:flex-row sm:items-center">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-terracotta">
+                  Creator Program
+                </div>
+                <div className="mt-1 font-display text-base font-extrabold text-espresso">
+                  Want to publish courses &amp; keep 75% net?
+                </div>
+              </div>
+              <Link
+                href="/teach"
+                className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-full bg-obsidian px-5 text-xs font-bold text-white transition hover:bg-sovereign"
+              >
+                Apply as a Creator &rarr;
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </div>

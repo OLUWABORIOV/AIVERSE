@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   Award,
@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   Unlock,
 } from "lucide-react";
-import { SAMPLE_COURSES, formatNaira } from "@/lib/catalog";
+import { CourseItem, SAMPLE_COURSES, formatNaira } from "@/lib/catalog";
 import { supabase } from "@/lib/supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
@@ -32,10 +32,17 @@ interface MediaLeaseResult {
   watermark_identity: string;
 }
 
+function imageForVertical(vertical: string): string {
+  if (vertical === "business") return "/images/track-creative-media.jpg";
+  if (vertical === "government" || vertical === "school") return "/images/track-institution.jpg";
+  return "/images/track-ai-systems.jpg";
+}
+
 export default function LockedPlayerPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
-  const course = SAMPLE_COURSES.find((c) => c.slug === params.slug) || SAMPLE_COURSES[0];
+  const fallbackCourse = SAMPLE_COURSES.find((c) => c.slug === params.slug) || SAMPLE_COURSES[0];
+  const [course, setCourse] = useState<CourseItem>(fallbackCourse);
 
   const [activeLesson, setActiveLesson] = useState<number>(1);
   const [progress, setProgress] = useState<ProgressResult | null>(null);
@@ -45,26 +52,80 @@ export default function LockedPlayerPage() {
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
 
+  useEffect(() => {
+    const matchedSample = SAMPLE_COURSES.find((c) => c.slug === params.slug);
+    if (matchedSample) setCourse(matchedSample);
+
+    fetch(`${API_URL}/courses`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((list: Array<{
+        slug: string;
+        title: string;
+        vertical: string;
+        price_kobo: number;
+        summary?: string;
+        is_official?: boolean;
+      }>) => {
+        const found = list.find((c) => c.slug === params.slug);
+        if (!found) return;
+        const validVertical = (["student", "business", "government", "school", "kid"].includes(found.vertical)
+          ? found.vertical
+          : "student") as CourseItem["vertical"];
+        setCourse({
+          slug: found.slug,
+          title: found.title,
+          vertical: validVertical,
+          priceNgn: Math.round((found.price_kobo || 0) / 100),
+          lessonsCount: matchedSample?.lessonsCount ?? 10,
+          hasLiveClass: matchedSample?.hasLiveClass ?? true,
+          creatorName: found.is_official ? "AIVERSE Official" : "Verified Creator",
+          isOfficial: Boolean(found.is_official),
+          summary: found.summary || matchedSample?.summary || "Guided applied AI course with verified checkpoints.",
+          sampleSha256: matchedSample?.sampleSha256 ?? SAMPLE_COURSES[0].sampleSha256,
+          image: matchedSample?.image ?? imageForVertical(validVertical),
+          duration: matchedSample?.duration ?? "4h 00m",
+          level: matchedSample?.level ?? "Guided Track",
+          outcomes: matchedSample?.outcomes ?? ["Guided Steps", "Comprehension Gate", "SHA-256 Certificate"],
+        });
+      })
+      .catch(() => {
+        // Keep fallback sample course when offline
+      });
+  }, [params.slug]);
+
+  async function buildAuthHeaders(): Promise<Record<string, string>> {
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token) {
+      headers.Authorization = `Bearer ${data.session.access_token}`;
+    } else {
+      headers["X-Dev-Role"] = "learner";
+      headers["X-Dev-User-Id"] = "learner-001";
+    }
+    return headers;
+  }
+
   async function requestPlaybackLease() {
     setErrorMsg("");
     setLoading(true);
     try {
+      const headers = await buildAuthHeaders();
       const res = await fetch(`${API_URL}/media/playback-lease`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Dev-Role": "learner",
-          "X-Dev-User-Id": "learner-001",
-        },
+        headers,
         body: JSON.stringify({
           lesson_id: `lesson-0${activeLesson}`,
           content_sha256: course.sampleSha256,
         }),
       });
+      if (res.status === 401) {
+        setErrorMsg("Please sign in first to mint signed video leases and record verified progress.");
+        return;
+      }
       if (!res.ok) throw new Error(`API returned ${res.status}`);
       setLease(await res.json());
     } catch {
-      setErrorMsg("Could not reach FastAPI at http://localhost:8000.");
+      setErrorMsg("Could not reach the AIVERSE API right now. Please try again in a moment.");
     } finally {
       setLoading(false);
     }
@@ -77,13 +138,10 @@ export default function LockedPlayerPage() {
     setErrorMsg("");
     setLoading(true);
     try {
+      const headers = await buildAuthHeaders();
       const res = await fetch(`${API_URL}/progress/evaluate`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Dev-Role": "learner",
-          "X-Dev-User-Id": "learner-001",
-        },
+        headers,
         body: JSON.stringify({
           lesson_id: "lesson-01",
           duration_sec: 600,
@@ -91,10 +149,14 @@ export default function LockedPlayerPage() {
           quiz_passed: quizPassed,
         }),
       });
+      if (res.status === 401) {
+        setErrorMsg("Please sign in first to mint signed video leases and record verified progress.");
+        return;
+      }
       if (!res.ok) throw new Error(`API returned ${res.status}`);
       setProgress(await res.json());
     } catch {
-      setErrorMsg("Could not reach FastAPI at http://localhost:8000.");
+      setErrorMsg("Could not reach the AIVERSE API right now. Please try again in a moment.");
     } finally {
       setLoading(false);
     }
@@ -183,8 +245,13 @@ export default function LockedPlayerPage() {
 
       <div className="mx-auto max-w-[1280px] px-5 py-8">
         {errorMsg && (
-          <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3.5 text-sm font-medium text-rose-700 shadow-card">
-            {errorMsg}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-3.5 text-sm font-medium text-rose-700 shadow-card">
+            <span>{errorMsg}</span>
+            {errorMsg.toLowerCase().includes("sign in") && (
+              <Link href="/login" className="font-bold text-rose-800 underline">
+                Go to Sign In &rarr;
+              </Link>
+            )}
           </div>
         )}
 
