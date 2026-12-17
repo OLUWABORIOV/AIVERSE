@@ -3,12 +3,15 @@
 @tailwind utilities;
 
 :root {
-  --color-obsidian: #070B14;
-  --color-sovereign: #0F4C5C;
-  --color-cyber: #0D9488;
-  --color-cyan: #22D3EE;
-  --color-sand: #F6F3EC;
-  --color-terracotta: #C86D3B;
+  --forge-primary: #111111;
+  --forge-secondary: #FFE500;
+  --forge-background: #EDEBE6;
+  --forge-surface: #D8D3CA;
+  --forge-text: #111111;
+  --forge-text-primary: #EDEBE6;
+  --forge-muted: #5F5B54;
+  --forge-border: #E6E2DA;
+  --forge-radius: 0px;
 }
 
 html {
@@ -16,27 +19,184 @@ html {
 }
 
 body {
-  background-color: #F6F3EC;
-  color: #11151E;
+  background: #EDEBE6;
+  color: #111111;
+  font: 400 15px/1.6 var(--font-poppins), Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-.blueprint-grid {
-  background-color: #070B14;
-  background-image:
-    radial-gradient(circle at 78% 18%, rgba(34, 211, 238, 0.14), transparent 42%),
-    radial-gradient(circle at 18% 82%, rgba(15, 76, 92, 0.28), transparent 48%),
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+.mt-hi {
+  box-shadow: inset 0 -0.14em 0 #FFE500;
 }
 
-.editorial-rule {
-  border-color: #E2DCD0;
+.mt-u {
+  box-shadow: inset 0 -2px 0 #FFE500;
 }
 
-.dark-glass {
-  background: rgba(14, 21, 37, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.mt-tiny {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: #5F5B54;
+}
+
+.mt-h1 {
+  font-size: clamp(34px, min(4.8vw, 7.6svh), 62px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  color: #111111;
+  text-wrap: balance;
+}
+
+.mt-h2 {
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  color: #111111;
+  text-wrap: balance;
+}
+
+.mt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #111111;
+  background: #111111;
+  color: #FFFFFF;
+  padding: 0 22px;
+  min-height: 48px;
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 0px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.mt-btn:hover {
+  background: #2A2A2A;
+}
+
+.mt-btn:disabled {
+  background: #D8D3CA;
+  border-color: #D8D3CA;
+  color: #5F5B54;
+  cursor: default;
+}
+
+.mt-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #111111;
+  background: #111111;
+  color: #FFFFFF;
+  padding: 0 18px;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 0px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.mt-btn-sm:hover {
+  background: #2A2A2A;
+}
+
+.mt-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid #111111;
+  background: transparent;
+  color: #111111;
+  padding: 0 20px;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 0px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mt-btn-ghost:hover {
+  background: #111111;
+  color: #FFFFFF;
+}
+
+.mt-card {
+  background: #FFFFFF;
+  border: 1px solid #E6E2DA;
+  border-radius: 0px;
+}
+
+.mt-input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #D8D3CA;
+  border-radius: 0px;
+  background: #FFFFFF;
+  color: #111111;
+  padding: 0 14px;
+  font-size: 15px;
+  transition: border-color 0.15s ease;
+}
+
+.mt-input:focus {
+  outline: none;
+  border-color: #111111;
+}
+
+.mt-num {
+  height: 34px;
+  width: 34px;
+  flex: none;
+  border: 1px solid #111111;
+  background: #111111;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mt-details summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111111;
+}
+
+.mt-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.mt-details summary::after {
+  content: "+";
+  font-size: 20px;
+  font-weight: 400;
+  color: #5F5B54;
+}
+
+.mt-details[open] summary::after {
+  content: "–";
 }

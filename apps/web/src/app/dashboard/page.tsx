@@ -2,23 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import {
-  Activity,
-  Banknote,
-  BookOpen,
-  Calendar,
-  CheckCircle2,
-  FileKey2,
-  Layers,
-  Lock,
-  PlusCircle,
-  RefreshCw,
-  ShieldCheck,
-  Sparkles,
-  UserCheck,
-  Users,
-  XCircle,
-} from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
@@ -93,7 +77,13 @@ function naira(kobo: number): string {
   return `₦${Math.round(kobo / 100).toLocaleString("en-NG")}`;
 }
 
-export default function ExecutiveCommandCenter() {
+function roleLabel(role: string): string {
+  if (role === "superadmin") return "Platform Admin";
+  if (role === "creator_admin") return "Verified Teacher";
+  return "Student";
+}
+
+export default function DashboardPage() {
   const [roleMode, setRoleMode] = useState<RoleMode>("learner");
   const [authChecked, setAuthChecked] = useState<boolean>(false);
   const [adminTab, setAdminTab] = useState<AdminSection>("overview");
@@ -166,7 +156,7 @@ export default function ExecutiveCommandCenter() {
         setRoleMode("learner");
       }
     } catch {
-      setNotice("Temporarily unable to reach the server — please click Refresh in a moment.");
+      setNotice("Temporarily unable to load updates — please click Refresh in a moment.");
     } finally {
       setBusy(false);
       setAuthChecked(true);
@@ -187,9 +177,7 @@ export default function ExecutiveCommandCenter() {
     try {
       await fn();
     } catch {
-      setNotice(
-        "Action could not complete — check that the backend server is running and try again."
-      );
+      setNotice("Could not complete that action right now. Please try again in a moment.");
     }
   }
 
@@ -240,7 +228,7 @@ export default function ExecutiveCommandCenter() {
 
   async function handleSimulateSale() {
     if (!token || !overview || overview.courses.length === 0) {
-      setNotice("Publish at least one course in Creator Studio first.");
+      setNotice("Publish at least one course in Teacher Studio first.");
       return;
     }
     await safeAction(async () => {
@@ -253,8 +241,8 @@ export default function ExecutiveCommandCenter() {
       const json = await res.json();
       setNotice(
         res.ok
-          ? "Test sale recorded and revenue split calculated!"
-          : json.detail || "Sale test failed"
+          ? "Test sale recorded and payout split calculated!"
+          : json.detail || "Test sale failed"
       );
       await refreshData(token);
     });
@@ -305,7 +293,9 @@ export default function ExecutiveCommandCenter() {
       });
       const json = await res.json();
       setNotice(
-        res.ok ? `Live session "${json.live_class.title}" scheduled!` : json.detail || "Scheduling failed"
+        res.ok
+          ? `Live session "${json.live_class.title}" scheduled!`
+          : json.detail || "Scheduling failed"
       );
       if (res.ok) {
         setLiveTitle("");
@@ -318,7 +308,7 @@ export default function ExecutiveCommandCenter() {
     const file = e.target.files?.[0];
     if (!file || !token) return;
     await safeAction(async () => {
-      setNotice("Securing and fingerprinting media asset...");
+      setNotice("Preparing your lesson file for private student playback...");
       const form = new FormData();
       form.append("file", file);
       const res = await fetch(`${API_URL}/media/hash-asset`, {
@@ -329,9 +319,9 @@ export default function ExecutiveCommandCenter() {
       const json = await res.json();
       if (res.ok) {
         setUploadResult(json);
-        setNotice(`"${json.filename}" encrypted and ready for protected streaming!`);
+        setNotice(`"${json.filename}" is saved and ready for your course!`);
       } else {
-        setNotice(json.detail || "Media upload failed");
+        setNotice(json.detail || "File upload failed");
       }
     });
   }
@@ -349,29 +339,25 @@ export default function ExecutiveCommandCenter() {
   const allowedModes: { id: RoleMode; label: string }[] =
     myRole === "superadmin"
       ? [
-          { id: "superadmin", label: "Admin Console" },
-          { id: "creator_admin", label: "Creator Studio" },
-          { id: "learner", label: "Learner Portal" },
+          { id: "superadmin", label: "Platform Admin" },
+          { id: "creator_admin", label: "Teacher Studio" },
+          { id: "learner", label: "Student Portal" },
         ]
       : myRole === "creator_admin"
       ? [
-          { id: "creator_admin", label: "Creator Studio" },
-          { id: "learner", label: "Learner Portal" },
+          { id: "creator_admin", label: "Teacher Studio" },
+          { id: "learner", label: "Student Portal" },
         ]
-      : [{ id: "learner", label: "Learner Portal" }];
+      : [{ id: "learner", label: "Student Portal" }];
 
   if (!authChecked) {
     return (
-      <div className="flex min-h-[calc(100vh-74px)] items-center justify-center bg-sand px-5 py-16">
-        <div className="w-full max-w-md rounded-3xl border border-stoneLine bg-white p-8 text-center shadow-card">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-obsidian text-cyanAccent">
-            <RefreshCw className="h-5 w-5 animate-spin" />
-          </div>
-          <h1 className="mt-4 font-display text-lg font-extrabold text-espresso">
-            Loading Your Command Center
-          </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Verifying your AIVERSE role and fetching live workspace data...
+      <div className="flex min-h-[calc(100vh-60px)] items-center justify-center bg-bg px-[5vw] py-16">
+        <div className="mt-card w-full max-w-md p-8 text-center">
+          <RefreshCw className="mx-auto h-6 w-6 animate-spin text-ink" />
+          <h1 className="mt-4 text-[18px] font-semibold text-ink">Loading Your Dashboard</h1>
+          <p className="mt-1 text-[13px] text-muted">
+            Checking your account and loading your latest courses...
           </p>
         </div>
       </div>
@@ -380,43 +366,31 @@ export default function ExecutiveCommandCenter() {
 
   if (!token) {
     return (
-      <div className="flex min-h-[calc(100vh-74px)] items-center justify-center bg-sand px-5 py-16">
-        <div className="w-full max-w-lg overflow-hidden rounded-3xl border border-stoneLine bg-white shadow-atelier">
-          <div className="blueprint-grid px-8 py-8 text-white">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyanAccent/30 bg-cyanAccent/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Role-Protected Workspace
-            </div>
-            <h1 className="mt-4 font-display text-2xl font-extrabold md:text-3xl">
-              Sign in to access your{" "}
-              <span className="font-serif italic font-normal text-cyanAccent">
-                AIVERSE Dashboard
-              </span>
+      <div className="flex min-h-[calc(100vh-60px)] items-center justify-center bg-bg px-[5vw] py-16">
+        <div className="mt-card w-full max-w-lg overflow-hidden">
+          <div className="border-b border-line bg-canvas px-8 py-8">
+            <p className="mt-tiny">Member Workspace</p>
+            <h1 className="mt-h2 mt-2">
+              Sign in to open your <span className="mt-hi">AIVERSE Dashboard</span>
             </h1>
-            <p className="mt-2 text-sm text-slate-300">
-              Your dashboard adapts automatically to your account role — Learner Portal, Creator
-              Studio, or Superadmin HQ.
+            <p className="mt-2 text-[14px] text-muted">
+              Your dashboard shows your courses, upcoming live classes, and teaching tools based
+              on your account.
             </p>
           </div>
           <div className="space-y-4 p-8">
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/login"
-                className="inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-obsidian px-6 text-xs font-bold text-white transition hover:bg-sovereign"
-              >
+              <Link href="/login" className="mt-btn flex-1">
                 Sign In
               </Link>
-              <Link
-                href="/signup"
-                className="inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full border border-stoneLine bg-parchment px-6 text-xs font-bold text-espresso transition hover:border-sovereign"
-              >
+              <Link href="/signup" className="mt-btn-ghost min-h-[48px] flex-1">
                 Create Account
               </Link>
             </div>
-            <div className="border-t border-stoneLine pt-4 text-center text-xs text-slate-500">
-              Want to try the player first?{" "}
-              <Link href="/learn/ai-book-creation" className="font-bold text-sovereign hover:underline">
-                Launch Free AI Starter Track &rarr;
+            <div className="border-t border-line pt-4 text-center text-[13px] text-muted">
+              Want to try a lesson first?{" "}
+              <Link href="/learn/ai-book-creation" className="mt-u font-semibold text-ink">
+                Start Free AI Course &rarr;
               </Link>
             </div>
           </div>
@@ -426,33 +400,33 @@ export default function ExecutiveCommandCenter() {
   }
 
   return (
-    <div className="min-h-[calc(100vh-74px)] bg-sand">
-      {/* Command Bar */}
-      <div className="border-b border-stoneLine bg-parchment/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+    <div className="min-h-[calc(100vh-60px)] bg-bg pb-16">
+      {/* Top Workspace Bar */}
+      <div className="border-b border-stone bg-canvas">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-[5vw] py-3.5 md:px-6">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-cyanAccent">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              {myRole.replace("_", " ")}
+            <span className="inline-flex items-center gap-2 border border-ink bg-white px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink">
+              <span className="h-[7px] w-[7px] rounded-full bg-openGreen" />
+              {roleLabel(myRole)}
             </span>
             <button
               onClick={() => refreshData(token)}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-stoneLine bg-white px-3.5 text-xs font-semibold text-espresso transition hover:border-sovereign"
+              className="mt-btn-ghost min-h-[38px] px-3.5 text-[13px]"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin text-cyber" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${busy ? "animate-spin" : ""}`} />
               Refresh
             </button>
           </div>
 
-          <div className="flex gap-1.5 rounded-full border border-stoneLine bg-sand p-1">
+          <div className="flex flex-wrap gap-1.5">
             {allowedModes.map((r) => (
               <button
                 key={r.id}
                 onClick={() => setRoleMode(r.id)}
-                className={`min-h-[36px] rounded-full px-4 text-xs font-bold transition ${
+                className={`min-h-[38px] border px-4 text-[13px] font-medium transition ${
                   roleMode === r.id
-                    ? "bg-obsidian text-cyanAccent shadow-sm"
-                    : "text-slate-600 hover:text-espresso"
+                    ? "border-ink bg-ink text-white"
+                    : "border-stone bg-white text-ink hover:border-ink"
                 }`}
               >
                 {r.label}
@@ -463,10 +437,10 @@ export default function ExecutiveCommandCenter() {
       </div>
 
       {notice && (
-        <div className="mx-auto mt-5 max-w-[1320px] px-5">
-          <div className="flex items-center justify-between rounded-2xl border border-teal-200 bg-teal-50 px-5 py-3 text-xs font-bold text-sovereign shadow-card">
+        <div className="mx-auto mt-5 max-w-[1200px] px-[5vw] md:px-6">
+          <div className="flex items-center justify-between border border-ink bg-accent/25 px-5 py-3 text-[13px] font-semibold text-ink">
             <span>{notice}</span>
-            <button onClick={() => setNotice("")} className="text-slate-500 hover:text-espresso">
+            <button onClick={() => setNotice("")} className="text-[18px] leading-none text-ink">
               &times;
             </button>
           </div>
@@ -474,70 +448,57 @@ export default function ExecutiveCommandCenter() {
       )}
 
       {roleMode === "superadmin" && myRole === "superadmin" && (
-        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 lg:grid-cols-12">
-          <aside className="rounded-3xl border border-white/10 bg-obsidian p-5 text-slate-200 shadow-atelier lg:col-span-3 lg:self-start">
-            <div className="border-b border-white/10 pb-4">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
-                Governance Console
-              </div>
-              <div className="mt-1 font-display text-lg font-extrabold text-white">
-                Superadmin{" "}
-                <span className="font-serif italic font-normal text-cyanAccent">HQ</span>
+        <div className="mx-auto grid max-w-[1200px] gap-6 px-[5vw] pt-7 md:px-6 lg:grid-cols-12">
+          <aside className="mt-card p-5 lg:col-span-3 lg:self-start">
+            <div className="border-b border-line pb-4">
+              <div className="mt-tiny">Platform Management</div>
+              <div className="mt-1 text-[18px] font-semibold text-ink">
+                Admin <span className="mt-u">Desk</span>
               </div>
             </div>
 
             <nav className="mt-4 space-y-1.5">
               {(
                 [
-                  { id: "overview", label: "Executive Overview", icon: Activity, badge: null },
+                  { id: "overview", label: "Summary Overview", badge: null },
                   {
                     id: "approvals",
-                    label: "Creator Approvals",
-                    icon: UserCheck,
+                    label: "Teacher Applications",
                     badge: m?.pending_applications ?? 0,
                   },
                   {
                     id: "courses",
-                    label: "Course Moderation",
-                    icon: BookOpen,
+                    label: "Course Review",
                     badge: m?.total_courses ?? 0,
                   },
                   {
                     id: "users",
-                    label: "Users & Roles",
-                    icon: Users,
+                    label: "Members & Roles",
                     badge: m?.total_users ?? 0,
                   },
                   {
                     id: "finance",
-                    label: "Finance & Payouts",
-                    icon: Banknote,
+                    label: "Earnings & Payouts",
                     badge: overview?.ledger.length ?? 0,
                   },
-                ] as { id: AdminSection; label: string; icon: typeof Activity; badge: number | null }[]
+                ] as { id: AdminSection; label: string; badge: number | null }[]
               ).map((item) => {
-                const Icon = item.icon;
                 const active = adminTab === item.id;
                 return (
                   <button
                     key={item.id}
                     onClick={() => setAdminTab(item.id)}
-                    className={`flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-xs font-bold transition ${
+                    className={`flex w-full items-center justify-between border px-3.5 py-2.5 text-[13px] font-medium transition ${
                       active
-                        ? "bg-sovereign text-white shadow-sm"
-                        : "text-slate-300 hover:bg-white/[0.06] hover:text-white"
+                        ? "border-ink bg-ink text-white"
+                        : "border-transparent bg-transparent text-ink hover:border-stone hover:bg-canvas"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className={`h-4 w-4 ${active ? "text-cyanAccent" : "text-slate-400"}`} />
-                      {item.label}
-                    </span>
+                    <span>{item.label}</span>
                     {item.badge !== null && (
                       <span
-                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
-                          active
-                            ? "bg-obsidian text-cyanAccent"
-                            : "bg-white/10 text-slate-300"
+                        className={`px-2 py-0.5 text-[11px] font-semibold ${
+                          active ? "bg-accent text-ink" : "bg-bg text-ink"
                         }`}
                       >
                         {item.badge}
@@ -548,26 +509,24 @@ export default function ExecutiveCommandCenter() {
               })}
             </nav>
 
-            <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-[11px]">
-              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-cyanAccent">
-                Platform Safeguards
-              </div>
-              <ul className="mt-2.5 space-y-2 text-slate-300">
+            <div className="mt-6 border-t border-stone pt-4 text-[12px]">
+              <div className="mt-tiny">Platform Standards</div>
+              <ul className="mt-2.5 space-y-2 text-bodyDark">
                 <li className="flex items-center justify-between">
-                  <span>Role Isolation</span>
-                  <span className="font-mono text-emerald-400">Active</span>
+                  <span>Member Accounts</span>
+                  <span className="font-semibold text-ink">Active</span>
                 </li>
                 <li className="flex items-center justify-between">
-                  <span>Video Protection</span>
-                  <span className="font-mono text-cyanAccent">Encrypted</span>
+                  <span>Protected Videos</span>
+                  <span className="font-semibold text-ink">Enabled</span>
                 </li>
                 <li className="flex items-center justify-between">
-                  <span>Anti-Skip Policy</span>
-                  <span className="font-mono text-emerald-400">Enforced</span>
+                  <span>Guided Progression</span>
+                  <span className="font-semibold text-ink">On</span>
                 </li>
                 <li className="flex items-center justify-between">
-                  <span>Payout Settlement</span>
-                  <span className="font-mono text-amber-300">7-Day Hold</span>
+                  <span>Payout Schedule</span>
+                  <span className="font-semibold text-ink">7-Day Hold</span>
                 </li>
               </ul>
             </div>
@@ -575,127 +534,117 @@ export default function ExecutiveCommandCenter() {
 
           <main className="space-y-6 lg:col-span-9">
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-3xl border border-white/10 bg-obsidian p-5 text-white shadow-atelier">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
-                  Gross Revenue
+              <div className="mt-card border-ink bg-ink p-5 text-white">
+                <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
+                  Total Sales
                 </div>
-                <div className="mt-2 font-display text-2xl font-extrabold">
+                <div className="mt-2 text-[26px] font-semibold tracking-[-0.03em]">
                   {naira(m?.gmv_kobo ?? 0)}
                 </div>
-                <div className="mt-1 text-[11px] text-slate-400">
+                <div className="mt-1 text-[12px] text-stone">
                   Platform Share:{" "}
-                  <strong className="text-emerald-400">
+                  <strong className="text-accent">
                     {naira(m?.platform_commission_kobo ?? 0)}
                   </strong>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-stoneLine bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                  Registered Accounts
-                </div>
-                <div className="mt-2 font-display text-2xl font-extrabold text-espresso">
+              <div className="mt-card p-5">
+                <div className="mt-tiny">Registered Members</div>
+                <div className="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-ink">
                   {m?.total_users ?? 0}
                 </div>
-                <div className="mt-1 text-[11px] text-slate-500">
-                  {m?.learners ?? 0} Learners &bull; {m?.creators ?? 0} Creators &bull;{" "}
+                <div className="mt-1 text-[12px] text-muted">
+                  {m?.learners ?? 0} Students &middot; {m?.creators ?? 0} Teachers &middot;{" "}
                   {m?.superadmins ?? 0} Admin
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-stoneLine bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                  Pending Approvals
-                </div>
-                <div className="mt-2 font-display text-2xl font-extrabold text-terracotta">
+              <div className="mt-card p-5">
+                <div className="mt-tiny">Pending Review</div>
+                <div className="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-ink">
                   {m?.pending_applications ?? 0}
                 </div>
-                <div className="mt-1 text-[11px] text-slate-500">
-                  Awaiting review &amp; payout split
+                <div className="mt-1 text-[12px] text-muted">
+                  Teacher applications awaiting approval
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-stoneLine bg-white p-5 shadow-card">
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                  Active Catalog
-                </div>
-                <div className="mt-2 font-display text-2xl font-extrabold text-sovereign">
+              <div className="mt-card p-5">
+                <div className="mt-tiny">Course Catalog</div>
+                <div className="mt-2 text-[26px] font-semibold tracking-[-0.03em] text-ink">
                   {m?.published_courses ?? 0} / {m?.total_courses ?? 0}
                 </div>
-                <div className="mt-1 text-[11px] text-slate-500">
-                  Published &bull; {m?.scheduled_live_classes ?? 0} Live Sessions
+                <div className="mt-1 text-[12px] text-muted">
+                  Published &middot; {m?.scheduled_live_classes ?? 0} Live Sessions
                 </div>
               </div>
             </div>
 
             {adminTab === "overview" && (
               <div className="grid gap-6 md:grid-cols-2">
-                <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
+                <div className="mt-card p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="font-display text-base font-extrabold text-espresso">
-                      Recent Creator Applications
+                    <h2 className="text-[18px] font-semibold text-ink">
+                      Recent Teacher Applications
                     </h2>
                     <button
                       onClick={() => setAdminTab("approvals")}
-                      className="text-xs font-bold text-sovereign hover:underline"
+                      className="mt-u text-[13px] font-semibold text-ink"
                     >
-                      View All &rarr;
+                      View all &rarr;
                     </button>
                   </div>
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-4 divide-y divide-stone border-t border-stone">
                     {(overview?.applications || []).slice(0, 3).map((a) => (
-                      <div
-                        key={a.id}
-                        className="flex items-center justify-between rounded-2xl border border-stoneLine bg-parchment p-3.5"
-                      >
+                      <div key={a.id} className="flex items-center justify-between gap-3 py-3.5">
                         <div>
-                          <div className="text-xs font-bold text-espresso">{a.sample_topic}</div>
-                          <div className="text-[11px] text-slate-500">
-                            {a.profiles?.email} &bull; {a.bank_name || "No bank"}
+                          <div className="text-[14px] font-semibold text-ink">
+                            {a.sample_topic}
+                          </div>
+                          <div className="text-[12px] text-muted">
+                            {a.profiles?.email} &middot; {a.bank_name || "No bank added"}
                           </div>
                         </div>
-                        <span className="rounded-full bg-teal-100 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">
+                        <span className="border border-stone bg-canvas px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ink">
                           {a.status}
                         </span>
                       </div>
                     ))}
+                    {(overview?.applications || []).length === 0 && (
+                      <p className="py-4 text-[13px] text-muted">No applications yet.</p>
+                    )}
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
+                <div className="mt-card p-6">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-base font-extrabold text-espresso">
+                    <h2 className="text-[18px] font-semibold text-ink">
                       Revenue &amp; Payout Split
                     </h2>
-                    <button
-                      onClick={handleSimulateSale}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-obsidian px-3.5 py-1.5 text-[11px] font-bold text-white transition hover:bg-sovereign"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 text-cyanAccent" />
+                    <button onClick={handleSimulateSale} className="mt-btn-sm">
                       Record Test Sale
                     </button>
                   </div>
-                  <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-                    Automatically calculates payment gateway fees, platform commission (25%), and
-                    creator net payouts (75%) with a 7-day settlement window.
+                  <p className="mt-2.5 text-[13px] leading-[1.6] text-muted">
+                    Calculates payment processing fees, platform share (25%), and teacher net
+                    earnings (75%) with a 7-day payout schedule.
                   </p>
-                  <div className="mt-5 space-y-2.5 text-xs">
+                  <div className="mt-5 space-y-2.5 text-[13px]">
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Platform Commission Retained</span>
-                      <strong className="text-sovereign">
+                      <span className="text-muted">Platform Share</span>
+                      <strong className="text-ink">
                         {naira(m?.platform_commission_kobo ?? 0)}
                       </strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Creator Net Payable</span>
-                      <strong className="text-emerald-700">
-                        {naira(m?.creator_net_kobo ?? 0)}
-                      </strong>
+                      <span className="text-muted">Teacher Earnings Payable</span>
+                      <strong className="text-ink">{naira(m?.creator_net_kobo ?? 0)}</strong>
                     </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-sand">
+                    <div className="h-2.5 w-full bg-bg">
                       <div className="flex h-full w-full">
-                        <div className="h-full w-1/4 bg-obsidian" />
-                        <div className="h-full w-3/4 bg-cyber" />
+                        <div className="h-full w-1/4 bg-ink" />
+                        <div className="h-full w-3/4 bg-accent" />
                       </div>
                     </div>
                   </div>
@@ -704,20 +653,20 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "approvals" && (
-              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
+              <div className="mt-card p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-lg font-extrabold text-espresso">
-                    Creator Applications &amp; Commission Terms
+                  <h2 className="text-[18px] font-semibold text-ink">
+                    Teacher Applications &amp; Payout Terms
                   </h2>
                   <div className="flex gap-1.5">
                     {["all", "pending", "approved", "rejected"].map((f) => (
                       <button
                         key={f}
                         onClick={() => setAppFilter(f)}
-                        className={`rounded-full px-3.5 py-1 text-[11px] font-bold capitalize transition ${
+                        className={`border px-3.5 py-1 text-[12px] font-medium capitalize ${
                           appFilter === f
-                            ? "bg-obsidian text-cyanAccent"
-                            : "border border-stoneLine bg-parchment text-slate-600"
+                            ? "border-ink bg-ink text-white"
+                            : "border-stone bg-white text-ink"
                         }`}
                       >
                         {f}
@@ -727,50 +676,39 @@ export default function ExecutiveCommandCenter() {
                 </div>
                 <div className="mt-5 space-y-3.5">
                   {filteredApps.map((a) => (
-                    <div
-                      key={a.id}
-                      className="rounded-2xl border border-stoneLine bg-parchment p-5"
-                    >
+                    <div key={a.id} className="border border-stone bg-canvas p-5">
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="space-y-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-extrabold text-espresso">
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-[15px] font-semibold text-ink">
                               {a.sample_topic}
                             </span>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
-                                a.status === "approved"
-                                  ? "bg-emerald-100 text-emerald-700"
-                                  : a.status === "rejected"
-                                  ? "bg-rose-100 text-rose-700"
-                                  : "bg-terracottaSoft text-terracotta"
-                              }`}
-                            >
+                            <span className="border border-ink bg-white px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ink">
                               {a.status}
                             </span>
                           </div>
-                          <div className="text-xs text-slate-600">
+                          <div className="text-[13px] text-bodyDark">
                             <strong>{a.profiles?.full_name || a.profiles?.email}</strong> (
-                            {a.profiles?.email}) &bull;{" "}
+                            {a.profiles?.email}) &middot;{" "}
                             <a
                               href={a.portfolio_url}
                               target="_blank"
                               rel="noreferrer"
-                              className="font-semibold text-sovereign underline"
+                              className="mt-u font-semibold text-ink"
                             >
                               Portfolio
                             </a>
                           </div>
-                          <p className="text-xs text-slate-600">{a.bio}</p>
-                          <div className="font-mono text-[11px] text-slate-500">
-                            Bank: {a.bank_name || "N/A"} &bull; Account:{" "}
-                            {a.account_number || "N/A"} &bull; Split: {a.platform_commission_pct}%
-                            Platform
+                          <p className="text-[13px] text-muted">{a.bio}</p>
+                          <div className="text-[12px] text-mutedAlt">
+                            Bank: {a.bank_name || "N/A"} &middot; Account:{" "}
+                            {a.account_number || "N/A"} &middot; Platform share:{" "}
+                            {a.platform_commission_pct}%
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <label className="flex items-center gap-1.5 rounded-full border border-stoneLine bg-white px-3 py-1.5 text-xs">
-                            <span className="font-semibold text-slate-500">Platform %:</span>
+                          <label className="flex items-center gap-1.5 border border-stone bg-white px-3 py-1.5 text-[13px]">
+                            <span className="text-muted">Platform %:</span>
                             <input
                               type="number"
                               min={0}
@@ -784,20 +722,20 @@ export default function ExecutiveCommandCenter() {
                                   [a.id]: e.target.value,
                                 }))
                               }
-                              className="w-12 font-mono font-bold text-espresso focus:outline-none"
+                              className="w-12 font-semibold text-ink focus:outline-none"
                             />
                           </label>
                           <button
                             onClick={() => handleReview(a.id, true)}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-emerald-600 px-3.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                            className="mt-btn-sm min-h-[38px]"
                           >
-                            <CheckCircle2 className="h-4 w-4" /> Approve
+                            Approve
                           </button>
                           <button
                             onClick={() => handleReview(a.id, false)}
-                            className="inline-flex min-h-[38px] items-center gap-1 rounded-full bg-rose-600 px-3.5 text-xs font-bold text-white transition hover:bg-rose-700"
+                            className="mt-btn-ghost min-h-[38px]"
                           >
-                            <XCircle className="h-4 w-4" /> Reject
+                            Decline
                           </button>
                         </div>
                       </div>
@@ -808,22 +746,17 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "courses" && (
-              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
+              <div className="mt-card p-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-extrabold text-espresso">
-                    Course Catalog Governance
-                  </h2>
-                  <button
-                    onClick={() => setRoleMode("creator_admin")}
-                    className="rounded-full bg-obsidian px-4 py-1.5 text-xs font-bold text-cyanAccent transition hover:bg-sovereign hover:text-white"
-                  >
+                  <h2 className="text-[18px] font-semibold text-ink">Course Catalog Review</h2>
+                  <button onClick={() => setRoleMode("creator_admin")} className="mt-btn-sm">
                     + New Course
                   </button>
                 </div>
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-stoneLine font-mono text-[11px] uppercase text-slate-500">
+                      <tr className="border-b border-stone text-[11px] uppercase tracking-[0.12em] text-muted">
                         <th className="py-2.5">Title</th>
                         <th className="py-2.5">Track</th>
                         <th className="py-2.5">Price</th>
@@ -831,38 +764,36 @@ export default function ExecutiveCommandCenter() {
                         <th className="py-2.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stoneLine/60">
+                    <tbody className="divide-y divide-stone/60">
                       {(overview?.courses || []).map((c) => (
                         <tr key={c.id}>
-                          <td className="py-3 font-bold text-espresso">
+                          <td className="py-3 font-semibold text-ink">
                             {c.title}
                             {c.is_official && (
-                              <span className="ml-2 rounded-full bg-obsidian px-2 py-0.5 font-mono text-[9px] text-cyanAccent">
-                                OFFICIAL
+                              <span className="ml-2 bg-accent px-2 py-0.5 text-[10px] font-semibold uppercase text-ink">
+                                Official
                               </span>
                             )}
                           </td>
-                          <td className="py-3 capitalize text-slate-600">{c.vertical}</td>
-                          <td className="py-3 font-mono font-bold text-sovereign">
-                            {naira(c.price_kobo)}
-                          </td>
+                          <td className="py-3 capitalize text-muted">{c.vertical}</td>
+                          <td className="py-3 font-semibold text-ink">{naira(c.price_kobo)}</td>
                           <td className="py-3">
-                            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-sovereign">
+                            <span className="border border-stone bg-canvas px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ink">
                               {c.status}
                             </span>
                           </td>
                           <td className="space-x-2 py-3 text-right">
                             <button
                               onClick={() => handleCourseStatus(c.id, "published")}
-                              className="rounded-full bg-emerald-600 px-3 py-1 text-[11px] font-bold text-white"
+                              className="mt-btn-sm min-h-[32px] px-3 text-[12px]"
                             >
                               Publish
                             </button>
                             <button
                               onClick={() => handleCourseStatus(c.id, "suspended")}
-                              className="rounded-full bg-rose-100 px-3 py-1 text-[11px] font-bold text-rose-700"
+                              className="mt-btn-ghost min-h-[32px] px-3 text-[12px]"
                             >
-                              Suspend
+                              Pause
                             </button>
                           </td>
                         </tr>
@@ -874,45 +805,43 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "users" && (
-              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
+              <div className="mt-card p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-display text-lg font-extrabold text-espresso">
-                    Accounts &amp; Role Permissions
-                  </h2>
+                  <h2 className="text-[18px] font-semibold text-ink">Members &amp; Permissions</h2>
                   <input
                     value={userSearch}
                     onChange={(e) => setUserSearch(e.target.value)}
                     placeholder="Search name or email..."
-                    className="min-h-[38px] rounded-full border border-stoneLine bg-parchment px-4 text-xs focus:border-sovereign focus:bg-white focus:outline-none"
+                    className="mt-input max-w-[260px] min-h-[40px] text-[13px]"
                   />
                 </div>
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-stoneLine font-mono text-[11px] uppercase text-slate-500">
+                      <tr className="border-b border-stone text-[11px] uppercase tracking-[0.12em] text-muted">
                         <th className="py-2.5">Name</th>
                         <th className="py-2.5">Email</th>
                         <th className="py-2.5">Track</th>
                         <th className="py-2.5 text-right">Role</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stoneLine/60">
+                    <tbody className="divide-y divide-stone/60">
                       {filteredUsers.map((u) => (
                         <tr key={u.id}>
-                          <td className="py-3 font-bold text-espresso">
+                          <td className="py-3 font-semibold text-ink">
                             {u.full_name || "Unnamed"}
                           </td>
-                          <td className="py-3 font-mono text-slate-600">{u.email}</td>
-                          <td className="py-3 capitalize text-slate-600">{u.vertical}</td>
+                          <td className="py-3 text-muted">{u.email}</td>
+                          <td className="py-3 capitalize text-muted">{u.vertical}</td>
                           <td className="py-3 text-right">
                             <select
                               value={u.role}
                               onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                              className="rounded-full border border-stoneLine bg-parchment px-3 py-1 font-mono text-xs font-bold text-sovereign"
+                              className="border border-stone bg-white px-3 py-1.5 text-[12px] font-semibold text-ink"
                             >
-                              <option value="learner">Learner</option>
-                              <option value="creator_admin">Creator Admin</option>
-                              <option value="superadmin">Superadmin</option>
+                              <option value="learner">Student</option>
+                              <option value="creator_admin">Verified Teacher</option>
+                              <option value="superadmin">Platform Admin</option>
                             </select>
                           </td>
                         </tr>
@@ -924,57 +853,49 @@ export default function ExecutiveCommandCenter() {
             )}
 
             {adminTab === "finance" && (
-              <div className="rounded-3xl border border-stoneLine bg-white p-6 shadow-card">
+              <div className="mt-card p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h2 className="font-display text-lg font-extrabold text-espresso">
-                      Revenue &amp; Creator Payout Ledger
+                    <h2 className="text-[18px] font-semibold text-ink">
+                      Earnings &amp; Teacher Payouts
                     </h2>
-                    <p className="text-xs text-slate-500">
-                      Every enrollment sale automatically splits platform commission and schedules
-                      creator payouts.
+                    <p className="text-[13px] text-muted">
+                      Every course sale automatically calculates platform share and schedules
+                      teacher payouts.
                     </p>
                   </div>
-                  <button
-                    onClick={handleSimulateSale}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-obsidian px-4 text-xs font-bold text-white transition hover:bg-sovereign"
-                  >
-                    <Sparkles className="h-4 w-4 text-cyanAccent" />
+                  <button onClick={handleSimulateSale} className="mt-btn-sm">
                     Record Test Sale
                   </button>
                 </div>
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-stoneLine font-mono text-[11px] uppercase text-slate-500">
-                        <th className="py-2.5">Gross Sale</th>
-                        <th className="py-2.5">Gateway Fee</th>
-                        <th className="py-2.5">Platform Split</th>
-                        <th className="py-2.5">Creator Net</th>
+                      <tr className="border-b border-stone text-[11px] uppercase tracking-[0.12em] text-muted">
+                        <th className="py-2.5">Sale Amount</th>
+                        <th className="py-2.5">Processing Fee</th>
+                        <th className="py-2.5">Platform Share</th>
+                        <th className="py-2.5">Teacher Net</th>
                         <th className="py-2.5">Payout Date</th>
                         <th className="py-2.5 text-right">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stoneLine/60">
+                    <tbody className="divide-y divide-stone/60">
                       {(overview?.ledger || []).map((row) => (
                         <tr key={row.id}>
-                          <td className="py-3 font-mono font-bold text-espresso">
-                            {naira(row.gross_kobo)}
-                          </td>
-                          <td className="py-3 font-mono text-slate-500">
-                            {naira(row.gateway_fee_kobo)}
-                          </td>
-                          <td className="py-3 font-mono font-bold text-sovereign">
+                          <td className="py-3 font-semibold text-ink">{naira(row.gross_kobo)}</td>
+                          <td className="py-3 text-muted">{naira(row.gateway_fee_kobo)}</td>
+                          <td className="py-3 font-semibold text-ink">
                             {naira(row.platform_fee_kobo)} ({row.platform_commission_pct}%)
                           </td>
-                          <td className="py-3 font-mono font-bold text-emerald-700">
+                          <td className="py-3 font-semibold text-ink">
                             {naira(row.creator_net_kobo)}
                           </td>
-                          <td className="py-3 text-slate-500">
+                          <td className="py-3 text-muted">
                             {new Date(row.eligible_at).toLocaleDateString()}
                           </td>
                           <td className="py-3 text-right">
-                            <span className="rounded-full bg-terracottaSoft px-2.5 py-0.5 font-mono text-[10px] font-bold text-terracotta">
+                            <span className="border border-stone bg-canvas px-2.5 py-0.5 text-[11px] font-semibold uppercase text-ink">
                               {row.paid_at ? "PAID" : "SCHEDULED"}
                             </span>
                           </td>
@@ -989,216 +910,195 @@ export default function ExecutiveCommandCenter() {
         </div>
       )}
 
-      {roleMode === "creator_admin" && (myRole === "creator_admin" || myRole === "superadmin") && (
-        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 lg:grid-cols-2">
-          <form
-            onSubmit={handleCreateCourse}
-            className="space-y-4 rounded-3xl border border-stoneLine bg-white p-7 shadow-card"
-          >
-            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-espresso">
-              <PlusCircle className="h-5 w-5 text-cyber" /> Create New Course
-            </h2>
-            <div>
-              <label className="text-xs font-bold text-espresso">Course Title</label>
-              <input
-                required
-                value={courseTitle}
-                onChange={(e) => setCourseTitle(e.target.value)}
-                placeholder="e.g. AI Mastering from 0 to 100"
-                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-stoneLine bg-parchment px-3.5 text-sm focus:border-sovereign focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-bold text-espresso">Course Overview</label>
-              <textarea
-                required
-                rows={2}
-                value={courseSummary}
-                onChange={(e) => setCourseSummary(e.target.value)}
-                placeholder="Step-by-step lessons with videos, workbooks, follow-up checks, and automatic certificate."
-                className="mt-1.5 w-full rounded-xl border border-stoneLine bg-parchment p-3 text-sm focus:border-sovereign focus:bg-white focus:outline-none"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+      {roleMode === "creator_admin" &&
+        (myRole === "creator_admin" || myRole === "superadmin") && (
+          <div className="mx-auto grid max-w-[1200px] gap-6 px-[5vw] pt-7 md:px-6 lg:grid-cols-2">
+            <form onSubmit={handleCreateCourse} className="mt-card space-y-4 p-7">
+              <h2 className="text-[20px] font-semibold text-ink">Create New Course</h2>
               <div>
-                <label className="text-xs font-bold text-espresso">Audience Track</label>
-                <select
-                  value={courseVertical}
-                  onChange={(e) => setCourseVertical(e.target.value)}
-                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-stoneLine bg-parchment px-3 text-sm"
-                >
-                  <option value="student">Students</option>
-                  <option value="business">Businesses</option>
-                  <option value="government">Government</option>
-                  <option value="school">Schools</option>
-                  <option value="kid">Kids AI Lab</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-bold text-espresso">Price (NGN ₦)</label>
+                <label className="block text-[13px] font-semibold text-ink">Course Title</label>
                 <input
-                  type="number"
-                  min={0}
-                  value={coursePrice}
-                  onChange={(e) => setCoursePrice(e.target.value)}
-                  className="mt-1.5 min-h-[46px] w-full rounded-xl border border-stoneLine bg-parchment px-3.5 text-sm"
+                  required
+                  value={courseTitle}
+                  onChange={(e) => setCourseTitle(e.target.value)}
+                  placeholder="e.g. Practical AI Tools for Business Owners"
+                  className="mt-input mt-1.5"
                 />
               </div>
-            </div>
-            <button className="min-h-[48px] w-full rounded-full bg-obsidian text-sm font-bold text-white transition hover:bg-sovereign">
-              Publish Course
-            </button>
-          </form>
-
-          <div className="space-y-6">
-            <div className="rounded-3xl border border-stoneLine bg-white p-7 shadow-card">
-              <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-espresso">
-                <FileKey2 className="h-5 w-5 text-cyber" /> Protected Course Media Upload
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                Upload a lesson video or PDF workbook — AIVERSE automatically fingerprints and
-                encrypts your content to prevent piracy.
-              </p>
-              <input
-                type="file"
-                onChange={handleUploadAsset}
-                className="mt-4 block w-full rounded-2xl border border-dashed border-stoneLine bg-parchment p-3.5 text-xs"
-              />
-              {uploadResult && (
-                <div className="mt-4 space-y-1 break-all rounded-2xl bg-obsidian p-4 font-mono text-[11px] text-cyanAccent">
-                  <div>
-                    <strong className="text-white">Asset:</strong> {uploadResult.filename}
-                  </div>
-                  <div>
-                    <strong className="text-white">Content Fingerprint:</strong>{" "}
-                    {uploadResult.content_sha256}
-                  </div>
+              <div>
+                <label className="block text-[13px] font-semibold text-ink">Course Overview</label>
+                <textarea
+                  required
+                  rows={3}
+                  value={courseSummary}
+                  onChange={(e) => setCourseSummary(e.target.value)}
+                  placeholder="Step-by-step lessons with videos, workbooks, check-in questions, and a certificate."
+                  className="mt-input mt-1.5 min-h-[96px] py-3"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[13px] font-semibold text-ink">
+                    Audience Track
+                  </label>
+                  <select
+                    value={courseVertical}
+                    onChange={(e) => setCourseVertical(e.target.value)}
+                    className="mt-input mt-1.5"
+                  >
+                    <option value="student">Students</option>
+                    <option value="business">Businesses</option>
+                    <option value="government">Government</option>
+                    <option value="school">Schools</option>
+                    <option value="kid">Kids AI Lab</option>
+                  </select>
                 </div>
-              )}
-            </div>
-
-            <form
-              onSubmit={handleScheduleLive}
-              className="space-y-3 rounded-3xl border border-stoneLine bg-white p-7 shadow-card"
-            >
-              <h2 className="flex items-center gap-2 font-display text-base font-extrabold text-espresso">
-                <Calendar className="h-5 w-5 text-cyber" /> Schedule Live Online Class
-              </h2>
-              <select
-                value={liveCourseId}
-                onChange={(e) => setLiveCourseId(e.target.value)}
-                className="min-h-[44px] w-full rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
-              >
-                <option value="">Select a course...</option>
-                {(overview?.courses || publicCourses).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-              <input
-                required
-                value={liveTitle}
-                onChange={(e) => setLiveTitle(e.target.value)}
-                placeholder="Live Session Title (e.g. Weekend AI Lab)"
-                className="min-h-[44px] w-full rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="datetime-local"
-                  required
-                  value={liveDate}
-                  onChange={(e) => setLiveDate(e.target.value)}
-                  className="min-h-[44px] rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
-                />
-                <input
-                  required
-                  value={liveUrl}
-                  onChange={(e) => setLiveUrl(e.target.value)}
-                  placeholder="Meeting Link"
-                  className="min-h-[44px] rounded-xl border border-stoneLine bg-parchment px-3 text-xs"
-                />
+                <div>
+                  <label className="block text-[13px] font-semibold text-ink">Price (NGN ₦)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={coursePrice}
+                    onChange={(e) => setCoursePrice(e.target.value)}
+                    className="mt-input mt-1.5"
+                  />
+                </div>
               </div>
-              <button className="min-h-[46px] w-full rounded-full bg-obsidian text-xs font-bold text-cyanAccent transition hover:bg-sovereign hover:text-white">
-                Schedule Live Class
-              </button>
+              <button className="mt-btn w-full">Publish Course</button>
             </form>
-          </div>
-        </div>
-      )}
 
-      {roleMode === "learner" && (
-        <div className="mx-auto grid max-w-[1320px] gap-6 px-5 py-7 md:grid-cols-2">
-          <div className="rounded-3xl border border-stoneLine bg-white p-7 shadow-card">
-            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold text-espresso">
-              <Layers className="h-5 w-5 text-cyber" /> Available Courses ({publicCourses.length})
-            </h2>
-            <div className="mt-4 space-y-3">
-              {publicCourses.map((c) => (
-                <div
-                  key={c.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-stoneLine bg-parchment p-4"
-                >
-                  <div>
-                    <div className="text-sm font-bold text-espresso">{c.title}</div>
-                    <div className="mt-0.5 font-mono text-[11px] text-slate-500">
-                      {c.vertical} &bull; {naira(c.price_kobo)} &bull;{" "}
-                      <Lock className="inline h-3 w-3" /> Guided Lessons
+            <div className="space-y-6">
+              <div className="mt-card p-7">
+                <h2 className="text-[20px] font-semibold text-ink">
+                  Upload Lesson Video or Guide
+                </h2>
+                <p className="mt-1.5 text-[13px] leading-[1.6] text-muted">
+                  Upload a lesson video or workbook — AIVERSE keeps your course files private to
+                  enrolled students.
+                </p>
+                <input
+                  type="file"
+                  onChange={handleUploadAsset}
+                  className="mt-4 block w-full border border-dashed border-stone bg-canvas p-4 text-[13px]"
+                />
+                {uploadResult && (
+                  <div className="mt-4 space-y-1 border border-ink bg-canvas p-4 text-[13px] text-ink">
+                    <div>
+                      <strong>Saved File:</strong> {uploadResult.filename}
+                    </div>
+                    <div>
+                      <strong>Status:</strong> Ready for private student playback
                     </div>
                   </div>
-                  <Link
-                    href={`/learn/${c.slug}`}
-                    className="shrink-0 rounded-full bg-obsidian px-4 py-2 text-xs font-bold text-white transition hover:bg-sovereign"
-                  >
-                    Launch
+                )}
+              </div>
+
+              <form onSubmit={handleScheduleLive} className="mt-card space-y-3 p-7">
+                <h2 className="text-[18px] font-semibold text-ink">Schedule Live Online Class</h2>
+                <select
+                  value={liveCourseId}
+                  onChange={(e) => setLiveCourseId(e.target.value)}
+                  className="mt-input"
+                >
+                  <option value="">Select a course...</option>
+                  {(overview?.courses || publicCourses).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  required
+                  value={liveTitle}
+                  onChange={(e) => setLiveTitle(e.target.value)}
+                  placeholder="Live Session Title (e.g. Weekend AI Clinic)"
+                  className="mt-input"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="datetime-local"
+                    required
+                    value={liveDate}
+                    onChange={(e) => setLiveDate(e.target.value)}
+                    className="mt-input text-[13px]"
+                  />
+                  <input
+                    required
+                    value={liveUrl}
+                    onChange={(e) => setLiveUrl(e.target.value)}
+                    placeholder="Meeting Link"
+                    className="mt-input text-[13px]"
+                  />
+                </div>
+                <button className="mt-btn w-full">Schedule Live Class</button>
+              </form>
+            </div>
+          </div>
+        )}
+
+      {roleMode === "learner" && (
+        <div className="mx-auto grid max-w-[1200px] gap-6 px-[5vw] pt-7 md:grid-cols-2 md:px-6">
+          <div className="mt-card p-7">
+            <h2 className="text-[20px] font-semibold text-ink">
+              Available Courses ({publicCourses.length})
+            </h2>
+            <div className="mt-4 divide-y divide-stone border-t border-stone">
+              {publicCourses.map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-3 py-4">
+                  <div>
+                    <div className="text-[15px] font-semibold text-ink">{c.title}</div>
+                    <div className="mt-0.5 text-[12px] text-muted">
+                      {c.vertical} &middot; {naira(c.price_kobo)} &middot; Guided Lessons
+                    </div>
+                  </div>
+                  <Link href={`/learn/${c.slug}`} className="mt-btn-sm shrink-0">
+                    Open
                   </Link>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="blueprint-grid rounded-3xl border border-white/10 p-7 text-white shadow-atelier">
-            <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-cyanAccent">
-              <Calendar className="h-4 w-4" /> Upcoming Live Classes ({publicLive.length})
-            </div>
+          <div className="mt-card p-7">
+            <p className="mt-tiny">Live Schedule</p>
+            <h2 className="mt-1 text-[20px] font-semibold text-ink">
+              Upcoming Live Classes ({publicLive.length})
+            </h2>
             <div className="mt-4 space-y-3">
               {publicLive.map((lc) => (
-                <div
-                  key={lc.id}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm"
-                >
-                  <div className="text-sm font-bold text-white">{lc.title}</div>
-                  <div className="mt-1 text-xs text-slate-300">
+                <div key={lc.id} className="border border-line bg-canvas p-4">
+                  <div className="text-[15px] font-semibold text-ink">{lc.title}</div>
+                  <div className="mt-1 text-[13px] text-muted">
                     {new Date(lc.starts_at).toLocaleString()} ({lc.duration_min} mins)
                   </div>
                   <a
                     href={lc.meeting_url}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-3 inline-block rounded-full bg-cyanAccent px-4 py-1.5 text-[11px] font-bold text-obsidian transition hover:bg-white"
+                    className="mt-btn-sm mt-3"
                   >
                     Join Live Class &rarr;
                   </a>
                 </div>
               ))}
+              {publicLive.length === 0 && (
+                <p className="py-4 text-[13px] text-muted">
+                  No live classes scheduled yet — check back soon.
+                </p>
+              )}
             </div>
           </div>
 
           {myRole === "learner" && (
-            <div className="md:col-span-2 flex flex-col justify-between gap-4 rounded-3xl border border-stoneLine bg-parchment p-6 shadow-card sm:flex-row sm:items-center">
+            <div className="mt-card flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center md:col-span-2">
               <div>
-                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-terracotta">
-                  Creator Program
-                </div>
-                <div className="mt-1 font-display text-base font-extrabold text-espresso">
-                  Want to publish courses &amp; keep 75% net?
+                <p className="mt-tiny">Teachers &amp; Creators</p>
+                <div className="mt-1 text-[17px] font-semibold text-ink">
+                  Want to teach AI courses &amp; keep 75% of every sale?
                 </div>
               </div>
-              <Link
-                href="/teach"
-                className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-full bg-obsidian px-5 text-xs font-bold text-white transition hover:bg-sovereign"
-              >
-                Apply as a Creator &rarr;
+              <Link href="/teach" className="mt-btn shrink-0">
+                Apply to Teach &rarr;
               </Link>
             </div>
           )}

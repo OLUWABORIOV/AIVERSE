@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CheckCircle2, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -29,115 +29,94 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="bg-sand px-5 py-12 md:py-20">
-      <div className="mx-auto grid max-w-[980px] overflow-hidden rounded-3xl border border-stoneLine bg-white shadow-atelier md:grid-cols-12">
-        {/* Left Obsidian Brand Panel */}
-        <div className="blueprint-grid relative flex flex-col justify-between p-8 text-white md:col-span-5 md:p-10">
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyanAccent/30 bg-cyanAccent/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-cyanAccent">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              AIVERSE Member Access
-            </div>
-            <h2 className="mt-5 font-display text-3xl font-extrabold leading-tight">
-              Continue your{" "}
-              <span className="font-serif italic font-normal text-cyanAccent">
-                verified craft.
-              </span>
+    <main className="bg-bg px-[5vw] py-12 md:px-6 md:py-16">
+      <div className="mx-auto grid max-w-[960px] border border-line bg-white md:grid-cols-12">
+        {/* Left Visual Panel */}
+        <div className="flex flex-col justify-between border-b border-line bg-canvas p-7 md:col-span-5 md:border-b-0 md:border-r md:p-9">
+          <div>
+            <p className="mt-tiny">Member Access</p>
+            <h2 className="mt-h2 mt-2">
+              Pick up right where you <span className="mt-hi">left off.</span>
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Pick up your locked lessons, manage Creator Studio courses, or review governance
-              metrics from one unified portal.
+            <p className="mt-3 text-[14px] leading-[1.6] text-muted">
+              Open your courses, join live classes, or manage your teaching studio from one place.
             </p>
           </div>
 
-          <div className="relative mt-8 overflow-hidden rounded-2xl border border-white/15">
-            <div className="relative aspect-[4/3] w-full">
+          <div className="mt-7">
+            <div className="relative aspect-[4/3] w-full overflow-hidden border border-line bg-bone">
               <Image
-                src="/images/hero-atelier.jpg"
-                alt="AIVERSE Atelier Prism"
+                src="/images/hero-africa-learner.jpg"
+                alt="African learner studying on her laptop"
                 fill
                 sizes="(max-width: 768px) 100vw, 40vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent" />
             </div>
-            <ul className="space-y-1.5 bg-obsidian/90 p-4 text-xs text-slate-200">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-cyanAccent" />
-                Anti-skip telemetry synced to profile
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-cyanAccent" />
-                SHA-256 certificate minting
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-cyanAccent" />
-                Role-isolated Supabase auth
-              </li>
+
+            <ul className="mt-4 space-y-1.5 border-t border-stone pt-3 text-[13px] text-bodyDark">
+              <li>&check; Step-by-step guided lessons</li>
+              <li>&check; Your progress saves automatically</li>
+              <li>&check; Verified completion certificates</li>
             </ul>
           </div>
         </div>
 
         {/* Right Form Panel */}
-        <div className="p-8 md:col-span-7 md:p-11">
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-cyber">
-            Welcome Back
-          </p>
-          <h1 className="mt-1.5 font-display text-2xl font-extrabold text-espresso md:text-3xl">
-            Sign In to AIVERSE
-          </h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Access your learner tracks, creator uploads, or admin console.
+        <div className="p-7 md:col-span-7 md:p-10">
+          <p className="mt-tiny">Welcome Back</p>
+          <h1 className="mt-h2 mt-1.5">Sign In to AIVERSE</h1>
+          <p className="mt-1 text-[14px] text-muted">
+            One account for learning and teaching.
           </p>
 
           {error && (
-            <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-semibold text-rose-700">
+            <div className="mt-5 border border-ink bg-canvas p-3.5 text-[13px] font-medium text-ink">
               {error}
             </div>
           )}
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
-              <label className="text-xs font-bold text-espresso">Email Address</label>
+              <label className="block text-[13px] font-semibold text-ink">Email Address</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-stoneLine bg-parchment px-3.5 text-sm text-espresso focus:border-sovereign focus:bg-white focus:outline-none"
+                className="mt-input mt-1.5"
               />
             </div>
+
             <div>
-              <label className="text-xs font-bold text-espresso">Password</label>
+              <label className="block text-[13px] font-semibold text-ink">Password</label>
               <div className="relative mt-1.5">
                 <input
                   type={showPassword ? "text" : "password"}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="min-h-[48px] w-full rounded-xl border border-stoneLine bg-parchment pl-3.5 pr-11 text-sm text-espresso focus:border-sovereign focus:bg-white focus:outline-none"
+                  className="mt-input pr-12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 hover:bg-sand hover:text-sovereign"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-muted hover:text-ink"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
-            <button
-              disabled={loading}
-              className="mt-2 min-h-[50px] w-full rounded-full bg-obsidian text-sm font-bold text-white transition hover:bg-sovereign disabled:opacity-60"
-            >
+
+            <button disabled={loading} className="mt-btn mt-2 w-full">
               {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-xs text-slate-600">
+          <p className="mt-6 text-center text-[13px] text-muted">
             New to AIVERSE?{" "}
-            <Link href="/signup" className="font-bold text-sovereign hover:underline">
+            <Link href="/signup" className="mt-u font-semibold text-ink">
               Create an account
             </Link>
           </p>
