@@ -210,7 +210,7 @@ export default function LockedPlayerPage() {
       <section className="border-b border-stone bg-canvas">
         <div className="mx-auto max-w-[1200px] px-[5vw] py-7 md:px-6">
           <Link
-            href="/#courses"
+            href="/courses"
             className="inline-flex min-h-[40px] items-center gap-2 text-[14px] font-medium text-ink"
           >
             <span aria-hidden="true">&larr;</span> All courses

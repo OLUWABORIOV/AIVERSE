@@ -8,12 +8,17 @@ import { supabase } from "@/lib/supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
-const NAV_LINKS = [
-  { href: "/#courses", label: "Courses", match: "/#courses" },
-  { href: "/#workshops", label: "Live Classes", match: "/#workshops" },
-  { href: "/learn/ai-chatbot-101", label: "Try a Lesson", match: "/learn" },
+const MARKETING_LINKS = [
+  { href: "/courses", label: "Courses", match: "/courses" },
+  { href: "/#how-it-works", label: "How It Works", match: "/#how-it-works" },
+  { href: "/#testimonials", label: "Testimonials", match: "/#testimonials" },
   { href: "/teach", label: "Teach", match: "/teach" },
+];
+
+const APP_LINKS = [
   { href: "/dashboard", label: "Dashboard", match: "/dashboard" },
+  { href: "/courses", label: "All Courses", match: "/courses" },
+  { href: "/learn/ai-chatbot-101", label: "Try a Lesson", match: "/learn" },
 ];
 
 export function Navbar() {
@@ -21,6 +26,9 @@ export function Navbar() {
   const pathname = usePathname();
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const isAppRoute = pathname.startsWith("/dashboard") || pathname.startsWith("/learn");
+  const isAuthRoute = pathname === "/login" || pathname === "/signup";
 
   useEffect(() => {
     async function syncSession() {
@@ -36,7 +44,7 @@ export function Navbar() {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
       } catch {
-        // Ignore network errors while syncing session
+        // Ignore transient network errors
       }
     }
 
@@ -54,19 +62,43 @@ export function Navbar() {
     router.push("/");
   }
 
+  if (isAuthRoute) {
+    return (
+      <header className="sticky top-0 z-50 h-[60px] border-b border-stone bg-[#EDEBE6]/95 text-ink backdrop-blur-md print:hidden">
+        <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between px-[5vw] md:px-6">
+          <Link
+            href="/"
+            className="whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.22em] text-ink"
+          >
+            AIVERSE <span className="mt-u font-normal">AFRICA</span>
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex min-h-[44px] items-center text-[14px] font-medium text-ink"
+          >
+            &larr; <span className="mt-u ml-1.5">Back to Website</span>
+          </Link>
+        </div>
+      </header>
+    );
+  }
+
+  const navLinks = isAppRoute ? APP_LINKS : MARKETING_LINKS;
+
   return (
     <header className="sticky top-0 z-50 h-[60px] border-b border-stone bg-[#EDEBE6]/95 text-ink backdrop-blur-md print:hidden">
-      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-3 px-[5vw] md:px-6">
+      <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-3 px-[5vw] md:px-6">
         <Link
-          href="/"
+          href={isAppRoute ? "/dashboard" : "/"}
           className="whitespace-nowrap text-[12px] font-semibold uppercase tracking-[0.22em] text-ink"
           onClick={() => setMobileOpen(false)}
         >
-          AIVERSE <span className="mt-u font-normal">AFRICA</span>
+          AIVERSE{" "}
+          <span className="mt-u font-normal">{isAppRoute ? "APP" : "AFRICA"}</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
-          {NAV_LINKS.map((item) => {
+          {navLinks.map((item) => {
             const isActive =
               item.match === "/learn"
                 ? pathname.startsWith("/learn")
@@ -86,11 +118,26 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          {isAppRoute && (
+            <Link
+              href="/"
+              className="inline-flex min-h-[44px] items-center px-2 text-[13px] font-medium text-muted hover:text-ink"
+            >
+              Website &nearr;
+            </Link>
+          )}
+
           {userEmail ? (
             <div className="flex items-center gap-3">
-              <span className="max-w-[180px] truncate text-[13px] font-medium text-muted">
-                {userEmail}
-              </span>
+              {!isAppRoute ? (
+                <Link href="/dashboard" className="mt-btn-sm">
+                  Open App
+                </Link>
+              ) : (
+                <span className="max-w-[180px] truncate text-[13px] font-medium text-muted">
+                  {userEmail}
+                </span>
+              )}
               <button onClick={handleLogout} className="mt-btn-ghost min-h-[40px] px-4 text-[13px]">
                 Sign out
               </button>
@@ -123,7 +170,7 @@ export function Navbar() {
       {mobileOpen && (
         <div className="border-b border-stone bg-bg px-[5vw] pb-5 pt-3 md:hidden">
           <nav className="flex flex-col border-t border-stone">
-            {NAV_LINKS.map((item) => (
+            {navLinks.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
@@ -133,13 +180,35 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
+            {isAppRoute && (
+              <Link
+                href="/"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-[44px] items-center border-b border-stone text-[14px] font-medium text-muted"
+              >
+                Website &nearr;
+              </Link>
+            )}
           </nav>
 
           <div className="mt-4">
             {userEmail ? (
               <div className="flex items-center justify-between gap-3">
-                <span className="truncate text-[13px] text-muted">{userEmail}</span>
-                <button onClick={handleLogout} className="mt-btn-ghost min-h-[40px] px-4 text-[13px]">
+                {!isAppRoute ? (
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileOpen(false)}
+                    className="mt-btn-sm"
+                  >
+                    Open App
+                  </Link>
+                ) : (
+                  <span className="truncate text-[13px] text-muted">{userEmail}</span>
+                )}
+                <button
+                  onClick={handleLogout}
+                  className="mt-btn-ghost min-h-[40px] px-4 text-[13px]"
+                >
                   Sign out
                 </button>
               </div>
