@@ -123,7 +123,7 @@ export function Navbar() {
               href="/"
               className="inline-flex min-h-[44px] items-center px-2 text-[13px] font-medium text-muted hover:text-ink"
             >
-              Website &nearr;
+              Website ↗
             </Link>
           )}
 
@@ -186,7 +186,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="flex min-h-[44px] items-center border-b border-stone text-[14px] font-medium text-muted"
               >
-                Website &nearr;
+                Website ↗
               </Link>
             )}
           </nav>

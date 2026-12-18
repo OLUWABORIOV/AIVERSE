@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { Check } from "lucide-react";
+import { NigerianBankSelect } from "@/components/NigerianBankSelect";
 import { supabase } from "@/lib/supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
@@ -64,7 +66,7 @@ export default function TeachApplyPage() {
           <h1 className="mt-h1 mt-2">
             Teach Practical AI.
             <br />
-            <span className="mt-hi">Keep 75% Net.</span>
+            <span className="mt-hi">Keep 75% of Every Sale.</span>
           </h1>
 
           <p className="mt-4 max-w-xl text-[16px] leading-[1.6] text-muted">
@@ -86,27 +88,31 @@ export default function TeachApplyPage() {
 
           <ul className="mt-7 border-t border-stone">
             <li className="border-b border-stone py-3.5">
-              <strong className="block text-[15px] font-semibold text-ink">
-                &check; 75% creator payout in Naira
+              <strong className="flex items-start gap-2.5 text-[15px] font-semibold text-ink">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+                <span>75% creator payout in Naira</span>
               </strong>
-              <small className="mt-0.5 block text-[14px] text-muted">
-                Clear earnings summary and scheduled bank payouts on every enrolment.
+              <small className="mt-0.5 block pl-[26px] text-[14px] text-muted">
+                See every course sale clearly and receive scheduled payouts directly to your
+                Nigerian bank account.
               </small>
             </li>
             <li className="border-b border-stone py-3.5">
-              <strong className="block text-[15px] font-semibold text-ink">
-                &check; Protected lesson videos
+              <strong className="flex items-start gap-2.5 text-[15px] font-semibold text-ink">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+                <span>Protected lesson videos</span>
               </strong>
-              <small className="mt-0.5 block text-[14px] text-muted">
-                Your videos and workbooks stay private to enrolled learners only.
+              <small className="mt-0.5 block pl-[26px] text-[14px] text-muted">
+                Your lesson videos and workbooks stay private to enrolled students only.
               </small>
             </li>
             <li className="border-b border-stone py-3.5">
-              <strong className="block text-[15px] font-semibold text-ink">
-                &check; Optional live classes
+              <strong className="flex items-start gap-2.5 text-[15px] font-semibold text-ink">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+                <span>Optional live classes</span>
               </strong>
-              <small className="mt-0.5 block text-[14px] text-muted">
-                Schedule weekend Q&amp;A sessions and live workshops directly from your studio.
+              <small className="mt-0.5 block pl-[26px] text-[14px] text-muted">
+                Host weekend Q&amp;A sessions and live workshops directly from your teacher studio.
               </small>
             </li>
           </ul>
@@ -131,8 +137,9 @@ export default function TeachApplyPage() {
             </div>
           )}
           {statusMsg && (
-            <div className="mt-5 border border-ink bg-accent/25 p-3.5 text-[13px] font-semibold text-ink">
-              &check; {statusMsg}
+            <div className="mt-5 flex items-start gap-2.5 border border-ink bg-accent/25 p-3.5 text-[13px] font-semibold text-ink">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+              <span>{statusMsg}</span>
             </div>
           )}
 
@@ -180,21 +187,21 @@ export default function TeachApplyPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-[13px] font-semibold text-ink">
+                <label htmlFor="bank-name" className="block text-[13px] font-semibold text-ink">
                   Bank Name (for Payouts)
                 </label>
-                <input
-                  value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
-                  placeholder="GTBank / Opay / Kuda"
-                  className="mt-input mt-1.5"
-                />
+                <NigerianBankSelect id="bank-name" value={bankName} onChange={setBankName} />
               </div>
               <div>
-                <label className="block text-[13px] font-semibold text-ink">Account Number</label>
+                <label htmlFor="account-number" className="block text-[13px] font-semibold text-ink">
+                  Account Number (10 digits)
+                </label>
                 <input
+                  id="account-number"
+                  inputMode="numeric"
+                  maxLength={10}
                   value={accountNumber}
-                  onChange={(e) => setAccountNumber(e.target.value)}
+                  onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
                   placeholder="0123456789"
                   className="mt-input mt-1.5"
                 />

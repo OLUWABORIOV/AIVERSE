@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { CourseItem, SAMPLE_COURSES, formatNaira } from "@/lib/catalog";
 import { supabase } from "@/lib/supabase";
 
@@ -428,7 +429,10 @@ export default function LockedPlayerPage() {
 
             {lesson2Unlocked && (
               <div className="mt-4 border border-ink bg-canvas p-3.5 text-[13px] text-ink">
-                <div className="font-semibold">&check; Lesson 02 Unlocked</div>
+                <div className="flex items-center gap-1.5 font-semibold">
+                  <Check className="h-4 w-4 shrink-0 text-ink" />
+                  <span>Lesson 02 Unlocked</span>
+                </div>
                 <button
                   onClick={() => setActiveLesson(2)}
                   className="mt-btn-sm mt-3 w-full"

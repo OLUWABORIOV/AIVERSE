@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -55,9 +55,18 @@ export default function LoginPage() {
             </div>
 
             <ul className="mt-4 space-y-1.5 border-t border-stone pt-3 text-[13px] text-bodyDark">
-              <li>&check; Step-by-step guided lessons</li>
-              <li>&check; Your progress saves automatically</li>
-              <li>&check; Verified completion certificates</li>
+              <li className="flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink" />
+                <span>Step-by-step guided lessons</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink" />
+                <span>Your progress saves automatically</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink" />
+                <span>Verified completion certificates</span>
+              </li>
             </ul>
           </div>
         </div>

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 export default function SignUpPage() {
@@ -77,9 +77,18 @@ export default function SignUpPage() {
             </div>
 
             <ul className="mt-4 space-y-1.5 border-t border-stone pt-3 text-[13px] text-bodyDark">
-              <li>&check; Free starter course included</li>
-              <li>&check; Your progress saves automatically</li>
-              <li>&check; Verified completion certificates</li>
+              <li className="flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink" />
+                <span>Free starter course included</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink" />
+                <span>Your progress saves automatically</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 shrink-0 text-ink" />
+                <span>Verified completion certificates</span>
+              </li>
             </ul>
           </div>
         </div>
@@ -98,8 +107,9 @@ export default function SignUpPage() {
             </div>
           )}
           {msg && (
-            <div className="mt-5 border border-ink bg-accent/25 p-3.5 text-[13px] font-semibold text-ink">
-              &check; {msg}
+            <div className="mt-5 flex items-start gap-2.5 border border-ink bg-accent/25 p-3.5 text-[13px] font-semibold text-ink">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
+              <span>{msg}</span>
             </div>
           )}
 
@@ -110,7 +120,7 @@ export default function SignUpPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Oluwabori Odeyale"
+                placeholder="Chidinma Okafor"
                 className="mt-input mt-1.5"
               />
             </div>
