@@ -5,6 +5,14 @@ from fastapi import HTTPException, status
 from app.core.config import Settings
 
 
+def calculate_paystack_fee_kobo(gross_kobo: int) -> int:
+    """Nigerian Paystack local fee: 1.5% (+ ₦100 waived under ₦2,500), capped at ₦2,000."""
+    if gross_kobo <= 0:
+        return 0
+    flat_kobo = 10_000 if gross_kobo >= 250_000 else 0
+    return min(int(round(gross_kobo * 0.015)) + flat_kobo, 200_000)
+
+
 class SupabaseService:
     def __init__(self, settings: Settings) -> None:
         self.base_url = settings.supabase_url.rstrip("/")
@@ -178,19 +186,92 @@ class SupabaseService:
     async def list_payout_ledger(self) -> list[dict[str, Any]]:
         return await self._get("payout_ledger", {"select": "*", "order": "created_at.desc"})
 
-    async def record_sandbox_sale(
+    async def ensure_enrollment(self, user_id: str, course_id: str) -> dict[str, Any]:
+        """Idempotently creates or reactivates an active course enrollment for a learner."""
+        self._check_configured()
+        headers = self._service_headers()
+        headers["Prefer"] = "resolution=merge-duplicates,return=representation"
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            res = await client.post(
+                f"{self.base_url}/rest/v1/enrollments",
+                params={"on_conflict": "user_id,course_id"},
+                headers=headers,
+                json={"user_id": user_id, "course_id": course_id, "status": "active"},
+            )
+        if res.status_code >= 400:
+            raise HTTPException(status_code=res.status_code, detail=res.text)
+        rows = res.json()
+        return rows[0] if rows else {"user_id": user_id, "course_id": course_id, "status": "active"}
+
+    async def list_user_enrollments(self, user_id: str) -> list[dict[str, Any]]:
+        return await self._get(
+            "enrollments",
+            {
+                "user_id": f"eq.{user_id}",
+                "status": "eq.active",
+                "select": "*,courses(id,slug,title,vertical,price_kobo)",
+                "order": "enrolled_at.desc",
+            },
+        )
+
+    async def get_transaction_by_reference(self, paystack_reference: str) -> dict[str, Any] | None:
+        rows = await self._get(
+            "transactions",
+            {"paystack_reference": f"eq.{paystack_reference}", "select": "*"},
+        )
+        return rows[0] if rows else None
+
+    async def get_ledger_by_transaction(self, transaction_id: str) -> dict[str, Any] | None:
+        rows = await self._get(
+            "payout_ledger",
+            {"transaction_id": f"eq.{transaction_id}", "select": "*"},
+        )
+        return rows[0] if rows else None
+
+    async def get_creator_commission_pct(self, creator_id: str, default_pct: float) -> float:
+        rows = await self._get(
+            "creator_applications",
+            {
+                "user_id": f"eq.{creator_id}",
+                "status": "eq.approved",
+                "select": "platform_commission_pct",
+            },
+        )
+        if rows and rows[0].get("platform_commission_pct") is not None:
+            return float(rows[0]["platform_commission_pct"])
+        return float(default_pct)
+
+    async def record_paid_enrollment(
         self,
         paystack_reference: str,
         learner_id: str,
         course: dict[str, Any],
         commission_pct: float,
+        paid_amount_kobo: int | None = None,
     ) -> dict[str, Any]:
-        """Writes an idempotent sandbox transaction + double-entry commission split into Supabase."""
+        """Idempotently records transaction + payout split + active enrollment for a paid course."""
         self._check_configured()
-        gross_kobo = max(int(course["price_kobo"]), 500_000)  # min ₦5,000 for demo
-        # Nigerian Paystack local fee: 1.5% + ₦100 (capped at ₦2,000)
-        gateway_fee_kobo = min(int(gross_kobo * 0.015) + 10_000, 200_000)
-        distributable = gross_kobo - gateway_fee_kobo
+        existing_tx = await self.get_transaction_by_reference(paystack_reference)
+        if existing_tx:
+            enrollment = await self.ensure_enrollment(learner_id, course["id"])
+            existing_ledger = await self.get_ledger_by_transaction(existing_tx["id"])
+            return {
+                "already_processed": True,
+                "transaction": existing_tx,
+                "ledger_entry": existing_ledger,
+                "enrollment": enrollment,
+            }
+
+        gross_kobo = (
+            int(paid_amount_kobo)
+            if (paid_amount_kobo is not None and int(paid_amount_kobo) > 0)
+            else int(course["price_kobo"])
+        )
+        if gross_kobo <= 0:
+            raise HTTPException(status_code=400, detail="Paid transaction amount must be positive.")
+
+        gateway_fee_kobo = calculate_paystack_fee_kobo(gross_kobo)
+        distributable = max(gross_kobo - gateway_fee_kobo, 0)
         platform_fee_kobo = int(round(distributable * (commission_pct / 100.0)))
         creator_net_kobo = distributable - platform_fee_kobo
         now = datetime.now(timezone.utc)
@@ -210,6 +291,17 @@ class SupabaseService:
                     "paid_at": now.isoformat(),
                 },
             )
+            if tx_res.status_code == 409:
+                existing_tx = await self.get_transaction_by_reference(paystack_reference)
+                if existing_tx:
+                    enrollment = await self.ensure_enrollment(learner_id, course["id"])
+                    existing_ledger = await self.get_ledger_by_transaction(existing_tx["id"])
+                    return {
+                        "already_processed": True,
+                        "transaction": existing_tx,
+                        "ledger_entry": existing_ledger,
+                        "enrollment": enrollment,
+                    }
             if tx_res.status_code >= 400:
                 raise HTTPException(status_code=tx_res.status_code, detail=tx_res.text)
             tx_row = tx_res.json()[0]
@@ -231,4 +323,29 @@ class SupabaseService:
             )
             if ledger_res.status_code >= 400:
                 raise HTTPException(status_code=ledger_res.status_code, detail=ledger_res.text)
-            return ledger_res.json()[0]
+            ledger_row = ledger_res.json()[0]
+
+        enrollment = await self.ensure_enrollment(learner_id, course["id"])
+        return {
+            "already_processed": False,
+            "transaction": tx_row,
+            "ledger_entry": ledger_row,
+            "enrollment": enrollment,
+        }
+
+    async def record_sandbox_sale(
+        self,
+        paystack_reference: str,
+        learner_id: str,
+        course: dict[str, Any],
+        commission_pct: float,
+    ) -> dict[str, Any]:
+        """Writes an idempotent sandbox transaction + double-entry commission split into Supabase."""
+        result = await self.record_paid_enrollment(
+            paystack_reference=paystack_reference,
+            learner_id=learner_id,
+            course=course,
+            commission_pct=commission_pct,
+            paid_amount_kobo=max(int(course["price_kobo"]), 500_000),
+        )
+        return result["ledger_entry"]

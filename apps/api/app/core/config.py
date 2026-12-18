@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     environment: str = "development"
     allow_dev_auth_bypass: bool = True
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    frontend_base_url: str = "https://aiverse-gamma.vercel.app"
 
     supabase_url: str = ""
     supabase_anon_key: str = ""
