@@ -22,12 +22,14 @@ export interface LiveWorkshopItem {
   id: string;
   title: string;
   dateLabel: string;
+  startsAtIso: string;
   duration: string;
   mentor: string;
   role: string;
   track: string;
   seatsLeft: number;
   courseSlug: string;
+  meetingUrl?: string;
 }
 
 export interface InstructorItem {
@@ -53,14 +55,50 @@ export interface FaqItem {
 
 export const VERTICALS: { id: VerticalId; label: string }[] = [
   { id: "all", label: "All Tracks" },
-  { id: "student", label: "Students" },
+  { id: "government", label: "AI Governance" },
   { id: "business", label: "Businesses" },
-  { id: "government", label: "Government" },
+  { id: "student", label: "Students" },
   { id: "school", label: "Schools" },
   { id: "kid", label: "Kids AI Lab" },
 ];
 
 export const SAMPLE_COURSES: CourseItem[] = [
+  {
+    slug: "ai-governance-africa",
+    title: "AI Governance & Responsible AI Compliance for Africa",
+    vertical: "government",
+    priceNgn: 0,
+    lessonsCount: 4,
+    hasLiveClass: true,
+    creatorName: "AIVERSE Official",
+    isOfficial: true,
+    summary:
+      "Breakdown of AI risk tiers, Nigeria NDPA & Kenya DPA readiness, bias auditing, YouTube prerecorded lessons, and 3 downloadable policy templates.",
+    sampleSha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+    image: "/images/course-ai-governance-3d.png",
+    duration: "4h 15m",
+    level: "Free Practice Course · Docs + Live",
+    nextLiveDate: "Starts Soon · Live Clinic",
+    outcomes: ["3 Policy Templates", "Bias Audit Lab", "Verified Certificate"],
+  },
+  {
+    slug: "ai-sme-workflow-automation",
+    title: "AI Workflow Automation for African FinTech & SMEs",
+    vertical: "business",
+    priceNgn: 0,
+    lessonsCount: 3,
+    hasLiveClass: true,
+    creatorName: "AIVERSE Official",
+    isOfficial: true,
+    summary:
+      "Build safe WhatsApp customer triage, invoice extraction pipelines, and weekly executive briefs with YouTube lessons and a downloadable SME playbook.",
+    sampleSha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    image: "/images/course-ai-automation-3d.png",
+    duration: "3h 30m",
+    level: "Free Practice Course · Playbook + Live",
+    nextLiveDate: "Tomorrow · Hands-On Lab",
+    outcomes: ["WhatsApp Triage", "Invoice Pipeline", "Verified Certificate"],
+  },
   {
     slug: "ai-chatbot-101",
     title: "Build Your First AI Chatbot (Zero to WhatsApp)",
@@ -115,24 +153,6 @@ export const SAMPLE_COURSES: CourseItem[] = [
     outcomes: ["Complete Book Draft", "Clean Book Cover", "Starter Certificate"],
   },
   {
-    slug: "ai-public-sector-ops",
-    title: "Practical AI Productivity for Government & Teams",
-    vertical: "government",
-    priceNgn: 20000,
-    lessonsCount: 14,
-    hasLiveClass: true,
-    creatorName: "AIVERSE Official",
-    isOfficial: true,
-    summary:
-      "Draft policy memos faster, review reports accurately, and keep sensitive citizen information safe.",
-    sampleSha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
-    image: "/images/workshop-africa-class.jpg",
-    duration: "5h 45m",
-    level: "Teams & Public Service",
-    nextLiveDate: "Tue, 23 Dec · 16:00 WAT",
-    outcomes: ["Report Drafting", "Safe Data Habits", "Official Certificate"],
-  },
-  {
     slug: "ai-for-schools-teachers",
     title: "AI Lesson Planning & Smart Grading for Schools",
     vertical: "school",
@@ -170,39 +190,49 @@ export const SAMPLE_COURSES: CourseItem[] = [
   },
 ];
 
+const IN_2_HOURS = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+const IN_26_HOURS = new Date(Date.now() + 26 * 60 * 60 * 1000).toISOString();
+const IN_72_HOURS = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
+
 export const LIVE_WORKSHOPS: LiveWorkshopItem[] = [
   {
-    id: "wk-1",
-    title: "Weekend AI Clinic: Build a WhatsApp Business Helper",
-    dateLabel: "Sat, 20 Dec · 18:00 WAT",
-    duration: "90 mins",
-    mentor: "Chidi Nwosu",
-    role: "Lead Instructor",
-    track: "Students",
-    seatsLeft: 14,
-    courseSlug: "ai-chatbot-101",
+    id: "wk-gov",
+    title: "Live Clinic: Drafting Your Organization's AI Policy",
+    dateLabel: "Today · Live Governance Clinic",
+    startsAtIso: IN_2_HOURS,
+    duration: "75 mins",
+    mentor: "Dr. Kwame Mensah",
+    role: "AI Governance Lead · Accra",
+    track: "AI Governance",
+    seatsLeft: 16,
+    courseSlug: "ai-governance-africa",
+    meetingUrl: "https://meet.jit.si/aiverse-ai-governance-clinic",
   },
   {
-    id: "wk-2",
-    title: "Making Realistic AI Product Videos for Nigerian Brands",
-    dateLabel: "Sun, 21 Dec · 17:00 WAT",
-    duration: "75 mins",
-    mentor: "Tunde Bello",
-    role: "Verified Teacher · Lagos",
+    id: "wk-auto",
+    title: "Live Lab: Automating WhatsApp Triage & Weekly Reports",
+    dateLabel: "Tomorrow · Hands-On Clinic",
+    startsAtIso: IN_26_HOURS,
+    duration: "60 mins",
+    mentor: "Chidi Nwosu",
+    role: "Automation Architect · Lagos",
     track: "Businesses",
-    seatsLeft: 9,
-    courseSlug: "ai-video-viral-ig",
+    seatsLeft: 12,
+    courseSlug: "ai-sme-workflow-automation",
+    meetingUrl: "https://meet.jit.si/aiverse-sme-automation-lab",
   },
   {
     id: "wk-3",
     title: "Smart Lesson Planning & Exam Prep for School Teachers",
-    dateLabel: "Thu, 25 Dec · 15:00 WAT",
+    dateLabel: "Upcoming · Educator Clinic",
+    startsAtIso: IN_72_HOURS,
     duration: "60 mins",
     mentor: "Amaka Okafor",
     role: "Education Lead · Abuja",
     track: "Schools",
     seatsLeft: 22,
     courseSlug: "ai-for-schools-teachers",
+    meetingUrl: "https://meet.jit.si/aiverse-schools-clinic",
   },
 ];
 
@@ -226,10 +256,10 @@ export const INSTRUCTORS: InstructorItem[] = [
   {
     name: "Dr. Kwame Mensah",
     role: "Workplace AI Advisor",
-    specialty: "Office & Team Productivity",
+    specialty: "AI Governance & Compliance",
     city: "Accra, GH",
     coursesCount: 2,
-    bio: "Guides offices and agencies on clear report writing, summaries, and responsible AI use.",
+    bio: "Guides ministries, banks, and teams on clear AI policy drafting, bias auditing, and responsible use.",
   },
 ];
 
@@ -243,10 +273,10 @@ export const TESTIMONIALS: TestimonialItem[] = [
   },
   {
     quote:
-      "Our small shop went from spending four days editing one product video to creating crisp Reels in an afternoon.",
+      "The AI Governance templates saved our compliance team three weeks. We adapted the Acceptable Use Policy for our Lagos office the very same week.",
     author: "Zainab Adeyemi",
-    role: "Online Store Owner, Lagos",
-    track: "Businesses",
+    role: "Operations & Risk Lead, Lagos",
+    track: "AI Governance",
   },
   {
     quote:
@@ -261,12 +291,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Phone or laptop?",
     answer:
-      "Both work cleanly. You can watch every guided video lesson, complete check-in questions, and join live online classes from a smartphone or laptop.",
+      "Both work cleanly. You can watch every prerecorded YouTube lesson, download policy guides, answer check-in questions, and join live online classes from a smartphone or laptop.",
   },
   {
     question: "Can I start for free?",
     answer:
-      "Yes. Starter courses like 'Create, Format & Publish Your First AI Book' cost ₦0 and include full step-by-step lessons and a completion certificate.",
+      "Yes. Practice courses like 'AI Governance & Responsible AI Compliance for Africa' and 'AI Workflow Automation for African FinTech & SMEs' cost ₦0 and include downloadable playbooks and live clinics.",
   },
   {
     question: "How do the locked lessons work?",
@@ -276,7 +306,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Are live online classes required?",
     answer:
-      "No. Every course works 100% at your own pace. Live classes are optional group sessions where you can ask questions and get feedback from your teacher.",
+      "No. Every course works 100% at your own pace with prerecorded video classes. Live classes are optional sessions with ahead-of-class alerts so you never miss a clinic.",
   },
   {
     question: "How do teachers earn on AIVERSE?",

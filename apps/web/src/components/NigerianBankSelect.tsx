@@ -88,7 +88,7 @@ export function NigerianBankSelect({ value, onChange, id = "bank-name" }: Nigeri
           open ? "border-ink" : ""
         }`}
       >
-        <span className={`truncate ${value || customMode ? "text-ink" : "text-[#9D978D]"}`}>
+        <span className={`truncate ${value || customMode ? "text-ink" : "text-muted/70"}`}>
           {customMode ? OTHER_BANK_OPTION : value || "Select your Nigerian bank"}
         </span>
         <ChevronDown
@@ -100,7 +100,7 @@ export function NigerianBankSelect({ value, onChange, id = "bank-name" }: Nigeri
         <div
           role="listbox"
           aria-label="Nigerian Banks"
-          className="absolute left-0 right-0 z-40 mt-1 border border-ink bg-white shadow-[0_12px_28px_rgba(17,17,17,0.12)]"
+          className="absolute left-0 right-0 z-40 mt-1 rounded-md border border-cobalt bg-white shadow-[0_12px_28px_rgba(10,29,92,0.14)]"
         >
           <div className="sticky top-0 border-b border-stone bg-canvas p-2.5">
             <div className="relative flex items-center">
@@ -111,7 +111,7 @@ export function NigerianBankSelect({ value, onChange, id = "bank-name" }: Nigeri
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search bank... e.g. GTBank, OPay, Zenith"
-                className="w-full border border-stone bg-white py-2 pl-8 pr-2.5 text-[13px] text-ink outline-none placeholder:text-[#9D978D] focus:border-ink"
+                className="w-full rounded border border-stone bg-white py-2 pl-8 pr-2.5 text-[13px] text-ink outline-none placeholder:text-muted/70 focus:border-cobalt"
               />
             </div>
           </div>

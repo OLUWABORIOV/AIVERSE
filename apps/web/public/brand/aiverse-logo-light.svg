@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" width="320" height="64" role="img" aria-label="AIVERSE Africa logo (light surface)">
+  <title>AIVERSE Africa Logo (Light)</title>
+  <!-- Modular 45-degree Geometric Mark -->
+  <g>
+    <polygon fill="#45B8EC" points="8,8 25,8 8,25" />
+    <polygon fill="#45B8EC" points="56,8 56,25 39,8" />
+    <polygon fill="#12339C" points="32,8 56,32 56,41 32,17 8,41 8,32" />
+    <polygon fill="#E59819" points="32,22 56,46 56,55 32,31 8,55 8,46" />
+    <polygon fill="#45B8EC" points="32,38 49,55 15,55" />
+  </g>
+  <!-- Wordmark -->
+  <text x="72" y="38" fill="#12339C" font-family="'Plus Jakarta Sans', Poppins, Inter, system-ui, -apple-system, sans-serif" font-size="32" font-weight="800" letter-spacing="3.5">AIVERSE</text>
+  <!-- Sleek geometric accent bar + tracked sub-label -->
+  <polygon fill="#E59819" points="73,46 95,46 91,53 73,53" />
+  <polygon fill="#45B8EC" points="99,46 108,46 104,53 95,53" />
+  <text x="118" y="53" fill="#4A5A82" font-family="'Plus Jakarta Sans', Poppins, Inter, system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700" letter-spacing="5">AFRICA</text>
+</svg>

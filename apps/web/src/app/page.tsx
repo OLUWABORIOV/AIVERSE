@@ -99,6 +99,7 @@ export default function HomePage() {
                 hour: "2-digit",
                 minute: "2-digit",
               }),
+              startsAtIso: lc.starts_at,
               duration: `${lc.duration_min || 60} mins`,
               mentor: linked?.is_official ? "AIVERSE Faculty" : "Verified Teacher",
               role: "Live Online Class",
