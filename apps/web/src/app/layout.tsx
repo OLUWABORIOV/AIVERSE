@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Poppins } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -9,14 +9,9 @@ import { ThemeProvider } from "@/context/ThemeContext";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
   variable: "--font-plus-jakarta",
-});
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
 });
 
 export const metadata: Metadata = {
@@ -36,7 +31,7 @@ export const metadata: Metadata = {
     siteName: "AIVERSE Africa",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
         alt: "AIVERSE Africa — Build Real AI Skills. Finish with Proof.",
@@ -48,7 +43,7 @@ export const metadata: Metadata = {
     title: "AIVERSE Africa — Build Real AI Skills. Finish with Proof.",
     description:
       "Practical AI courses with prerecorded video classes, study guides, live clinics, and verified certificates.",
-    images: ["/og-image.png"],
+    images: ["/og-image.jpg"],
   },
 };
 
@@ -59,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${poppins.variable}`}
+      className={plusJakarta.variable}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

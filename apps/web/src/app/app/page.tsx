@@ -2,19 +2,16 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAppContext } from "@/context/AppContext";
 
 export default function AppEntryPage() {
   const router = useRouter();
-  const { refreshAll } = useAppContext();
 
   useEffect(() => {
-    refreshAll();
     const timer = window.setTimeout(() => {
       router.replace("/dashboard");
-    }, 450);
+    }, 250);
     return () => window.clearTimeout(timer);
-  }, [router, refreshAll]);
+  }, [router]);
 
   return (
     <main className="relative flex min-h-[calc(100vh-68px)] items-center justify-center overflow-hidden bg-gradient-to-br from-navy via-cobalt to-[#1A4CC9] px-6 py-16">

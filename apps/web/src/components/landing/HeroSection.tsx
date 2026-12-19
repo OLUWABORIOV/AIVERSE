@@ -93,7 +93,7 @@ export function HeroSection() {
 
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-bg">
                 <Image
-                  src="/images/hero-3d-glass.png"
+                  src="/images/hero-3d-glass.jpg"
                   alt="Architectural frosted optical glass layers in Royal Cobalt, Electric Sky Cyan, and Warm Amber Gold"
                   fill
                   priority

@@ -6,16 +6,20 @@ import { supabase } from "@/lib/supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+let apiDownUntil = 0;
+
 async function fetchWithTimeout(
   url: string,
   init: RequestInit = {},
-  timeoutMs = 2500
+  timeoutMs = 1200
 ): Promise<Response | null> {
+  if (Date.now() < apiDownUntil) return null;
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch {
+    apiDownUntil = Date.now() + 60_000;
     return null;
   } finally {
     window.clearTimeout(timer);
@@ -190,15 +194,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Unblock the UI immediately once session is resolved (~20ms)
         setAuthChecked(true);
 
-        // Fetch public courses, live classes, and profile in parallel with fast 2.5s timeout
+        const isAppRoute =
+          typeof window !== "undefined" &&
+          (window.location.pathname.startsWith("/dashboard") ||
+            window.location.pathname.startsWith("/learn") ||
+            window.location.pathname.startsWith("/teach") ||
+            window.location.pathname.startsWith("/admin"));
+
+        // Skip backend API polling on marketing routes unless authenticated, and honor 60s offline backoff
+        if ((!activeToken && !isAppRoute) || Date.now() < apiDownUntil) {
+          return;
+        }
+
+        // Fetch public courses, live classes, and profile in parallel with fast 1.2s timeout
         const [cRes, lRes, meRes] = await Promise.all([
-          fetchWithTimeout(`${API_URL}/courses`, {}, 2500),
-          fetchWithTimeout(`${API_URL}/courses/live-classes`, {}, 2500),
+          fetchWithTimeout(`${API_URL}/courses`, {}, 1200),
+          fetchWithTimeout(`${API_URL}/courses/live-classes`, {}, 1200),
           activeToken
             ? fetchWithTimeout(
                 `${API_URL}/auth/me`,
                 { headers: { Authorization: `Bearer ${activeToken}` } },
-                2500
+                1200
               )
             : Promise.resolve(null),
         ]);
@@ -242,8 +258,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refreshAll();
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      refreshAll(session?.access_token ?? null);
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+        refreshAll(session?.access_token ?? null);
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, [refreshAll]);

@@ -26,8 +26,8 @@ const config: Config = {
         openGreen: "#047857",
       },
       fontFamily: {
-        sans: ["var(--font-plus-jakarta)", "var(--font-poppins)", "Arial", "sans-serif"],
-        display: ["var(--font-plus-jakarta)", "var(--font-poppins)", "Arial", "sans-serif"],
+        sans: ["var(--font-plus-jakarta)", "Arial", "sans-serif"],
+        display: ["var(--font-plus-jakarta)", "Arial", "sans-serif"],
       },
     },
   },

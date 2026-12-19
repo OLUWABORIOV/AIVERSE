@@ -28,8 +28,8 @@ interface MediaLeaseResult {
 }
 
 function imageForVertical(vertical: string): string {
-  if (vertical === "business") return "/images/course-ai-automation-3d.png";
-  if (vertical === "government") return "/images/course-ai-governance-3d.png";
+  if (vertical === "business") return "/images/course-ai-automation-3d.jpg";
+  if (vertical === "government") return "/images/course-ai-governance-3d.jpg";
   if (vertical === "school") return "/images/track-schools-africa.jpg";
   if (vertical === "kid") return "/images/track-kids-africa.jpg";
   return "/images/track-students-africa.jpg";
@@ -57,7 +57,10 @@ export default function LockedPlayerPage() {
     const matchedSample = SAMPLE_COURSES.find((c) => c.slug === params.slug);
     if (matchedSample) setCourse(matchedSample);
 
-    fetch(`${API_URL}/courses`)
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 1200);
+
+    fetch(`${API_URL}/courses`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : []))
       .then(
         (
@@ -104,7 +107,15 @@ export default function LockedPlayerPage() {
       )
       .catch(() => {
         // Keep fallback course when offline
+      })
+      .finally(() => {
+        window.clearTimeout(timer);
       });
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.slug]);
 

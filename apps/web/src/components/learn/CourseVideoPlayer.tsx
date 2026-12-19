@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Bell, ExternalLink, Lock, PlayCircle, Radio } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, ExternalLink, Lock, Play, PlayCircle, Radio } from "lucide-react";
 import { LessonModule, LiveSessionInfo } from "@/lib/course-curriculum";
 
 type PlayerTab = "youtube" | "protected" | "live";
@@ -28,6 +28,11 @@ export function CourseVideoPlayer({
   onCompleteLesson,
 }: CourseVideoPlayerProps) {
   const [tab, setTab] = useState<PlayerTab>("youtube");
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    setPlaying(false);
+  }, [lesson.youtubeId]);
 
   return (
     <section className="glass-card p-4 sm:p-6">
@@ -75,14 +80,38 @@ export function CourseVideoPlayer({
       {tab === "youtube" && (
         <div>
           <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-stone bg-navy shadow-inner">
-            <iframe
-              src={`https://www.youtube.com/embed/${lesson.youtubeId}?rel=0`}
-              title={lesson.youtubeTitle}
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              className="h-full w-full"
-            />
+            {playing ? (
+              <iframe
+                src={`https://www.youtube.com/embed/${lesson.youtubeId}?rel=0&autoplay=1`}
+                title={lesson.youtubeTitle}
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="h-full w-full"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPlaying(true)}
+                aria-label={`Play ${lesson.youtubeTitle}`}
+                className="group relative h-full w-full cursor-pointer overflow-hidden text-left"
+              >
+                <img
+                  src={`https://i.ytimg.com/vi/${lesson.youtubeId}/hqdefault.jpg`}
+                  alt={lesson.youtubeTitle}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-navy/75 via-navy/25 to-navy/10 transition-opacity group-hover:via-navy/15" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/50 bg-cobalt/90 text-white shadow-[0_12px_32px_rgba(10,29,92,0.55)] backdrop-blur-md transition duration-200 group-hover:scale-105 group-hover:bg-amberBrand group-hover:text-navy">
+                    <Play className="ml-0.5 h-7 w-7 fill-current" />
+                  </span>
+                </span>
+                <span className="absolute bottom-3 left-3 right-3 truncate rounded-lg bg-navy/70 px-3 py-1.5 text-[12px] font-bold text-white backdrop-blur-md">
+                  Click to stream lesson &middot; {lesson.durationLabel}
+                </span>
+              </button>
+            )}
           </div>
 
           <div className="mt-4 flex flex-wrap items-start justify-between gap-3">

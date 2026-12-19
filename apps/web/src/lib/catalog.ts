@@ -75,7 +75,7 @@ export const SAMPLE_COURSES: CourseItem[] = [
     summary:
       "Master AI risk tiers, Nigeria NDPA & Kenya DPA alignment, bias auditing, and ready-to-use organizational AI policy templates.",
     sampleSha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
-    image: "/images/course-ai-governance-3d.png",
+    image: "/images/course-ai-governance-3d.jpg",
     duration: "4h 15m",
     level: "Free Practice Course · Docs + Live",
     nextLiveDate: "Starts Soon · Live Clinic",
@@ -93,7 +93,7 @@ export const SAMPLE_COURSES: CourseItem[] = [
     summary:
       "Architect dependable WhatsApp customer triage, invoice extraction pipelines, and weekly executive briefs with human-in-the-loop controls.",
     sampleSha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-    image: "/images/course-ai-automation-3d.png",
+    image: "/images/course-ai-automation-3d.jpg",
     duration: "3h 30m",
     level: "Free Practice Course · Playbook + Live",
     nextLiveDate: "Tomorrow · Hands-On Lab",

@@ -35,7 +35,7 @@ body {
     radial-gradient(circle at 8% 30%, rgba(18, 51, 156, 0.06), transparent 35%),
     #F4F7FC;
   color: #0B1533;
-  font: 400 15px/1.6 var(--font-plus-jakarta), var(--font-poppins), Arial, sans-serif;
+  font: 400 15px/1.6 var(--font-plus-jakarta), Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -140,7 +140,7 @@ body {
 }
 
 .mt-h1 {
-  font-family: var(--font-plus-jakarta), var(--font-poppins), sans-serif;
+  font-family: var(--font-plus-jakarta), sans-serif;
   font-size: clamp(36px, min(5vw, 7.8svh), 64px);
   line-height: 1.04;
   letter-spacing: -0.035em;
@@ -150,7 +150,7 @@ body {
 }
 
 .mt-h2 {
-  font-family: var(--font-plus-jakarta), var(--font-poppins), sans-serif;
+  font-family: var(--font-plus-jakarta), sans-serif;
   font-size: clamp(25px, 2.8vw, 36px);
   line-height: 1.14;
   letter-spacing: -0.028em;

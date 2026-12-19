@@ -17,8 +17,8 @@ type PriceFilter = "all" | "free" | "paid";
 type SortOption = "featured" | "price_asc" | "lessons_desc";
 
 function imageForVertical(vertical: string): string {
-  if (vertical === "business") return "/images/course-ai-automation-3d.png";
-  if (vertical === "government") return "/images/course-ai-governance-3d.png";
+  if (vertical === "business") return "/images/course-ai-automation-3d.jpg";
+  if (vertical === "government") return "/images/course-ai-governance-3d.jpg";
   if (vertical === "school") return "/images/track-schools-africa.jpg";
   if (vertical === "kid") return "/images/track-kids-africa.jpg";
   return "/images/track-students-africa.jpg";
