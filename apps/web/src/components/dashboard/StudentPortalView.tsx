@@ -4,12 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import {
-  Award,
-  Bell,
+  ArrowRight,
   BookOpen,
   Camera,
   FileText,
-  PlayCircle,
+  RefreshCw,
   Search,
   Video,
 } from "lucide-react";
@@ -26,6 +25,8 @@ interface StudentPortalViewProps {
   avatarUrl: string | null;
   courses: ApiCourseRow[];
   liveClasses: ApiLiveClassRow[];
+  busy: boolean;
+  onRefresh: () => void;
   onUploadAvatar: (file: File) => Promise<{ ok: boolean; message: string }>;
   onNotice: (msg: string) => void;
 }
@@ -49,6 +50,8 @@ export function StudentPortalView({
   avatarUrl,
   courses,
   liveClasses,
+  busy,
+  onRefresh,
   onUploadAvatar,
   onNotice,
 }: StudentPortalViewProps) {
@@ -72,17 +75,11 @@ export function StudentPortalView({
   const filteredCourses = courses.filter((c) => {
     const q = search.trim().toLowerCase();
     if (!q) return true;
-    return (
-      c.title.toLowerCase().includes(q) ||
-      c.vertical.toLowerCase().includes(q) ||
-      (c.summary || "").toLowerCase().includes(q)
-    );
+    return c.title.toLowerCase().includes(q) || (c.summary || "").toLowerCase().includes(q);
   });
 
-  const featuredPractice = courses.slice(0, 2);
-
   return (
-    <div className="mx-auto max-w-[1200px] space-y-6 px-[5vw] pt-6 md:px-6">
+    <div className="space-y-6">
       <input
         ref={fileInputRef}
         type="file"
@@ -91,220 +88,178 @@ export function StudentPortalView({
         onChange={handleFileChange}
       />
 
-      {/* Personalized Hero Greeting with Left-Side Profile Photo (WhatsApp AI for Africa style) */}
-      <section className="glass-card relative overflow-hidden p-5 sm:p-7">
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 260 180"
-          className="pointer-events-none absolute -right-10 -top-8 h-[180px] w-[260px] opacity-60"
-          fill="none"
-        >
-          <polygon fill="#E6F6FD" points="100,0 260,0 260,160" />
-          <polygon fill="#45B8EC" fillOpacity="0.2" points="160,0 260,0 260,100" />
-          <polygon fill="#E59819" fillOpacity="0.85" points="210,0 260,0 260,50" />
-        </svg>
-
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            {/* Avatar on the LEFT hand side with tap-to-upload face photo */}
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                aria-label="Upload your profile photo"
-                className="group relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-cobalt bg-gradient-to-br from-cobalt to-cyanBrand text-[20px] font-extrabold text-white shadow-[0_8px_20px_rgba(18,51,156,0.22)] ring-4 ring-iceTint transition hover:scale-[1.03] sm:h-[72px] sm:w-[72px]"
-              >
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={`${displayName} profile photo`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <span>{initials}</span>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploadingPhoto}
-                title="Upload profile photo"
-                className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-amberBrand text-navy shadow-sm transition hover:bg-[#F0A629]"
-              >
-                <Camera className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-cobalt">
-                {roleLabel(role)} &middot; Student Portal
-              </p>
-              <h1 className="mt-0.5 font-display text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-ink sm:text-[26px]">
-                {timeGreeting()}, {displayName}
-              </h1>
-              <p className="mt-1 text-[13px] text-muted">
-                {avatarUrl
-                  ? "Pick up your prerecorded classes, policy docs & live clinics."
-                  : "Tap your photo on the left to add your face to your portal."}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2.5">
-            <Link href="/learn/ai-governance-africa" className="mt-btn-sm min-h-[44px]">
-              <PlayCircle className="h-4 w-4" />
-              Practice AI Governance
-            </Link>
+      {/* Clean Focused Header Row */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3.5">
+          {/* Mobile-only Left-Side Face Photo (desktop shows it in Sidebar) */}
+          <div className="relative shrink-0 lg:hidden">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="mt-btn-ghost min-h-[44px]"
+              aria-label="Upload your profile photo"
+              className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border-2 border-cobalt bg-gradient-to-br from-cobalt to-cyanBrand text-[15px] font-extrabold text-white"
             >
-              <Camera className="h-4 w-4" />
-              {avatarUrl ? "Change Photo" : "Upload Photo"}
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
+              ) : (
+                <span>{initials}</span>
+              )}
             </button>
+            <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-amberBrand text-navy">
+              <Camera className="h-2.5 w-2.5" />
+            </span>
+          </div>
+
+          <div>
+            <h1 className="font-display text-[22px] font-extrabold leading-tight tracking-[-0.025em] text-ink sm:text-[26px]">
+              {timeGreeting()}, {displayName}
+            </h1>
+            <p className="mt-0.5 text-[13px] font-medium text-muted">
+              Your courses, study guides, and live classes at a glance.
+            </p>
           </div>
         </div>
-      </section>
 
-      {/* Desktop Section Tabs (mirrors mobile bottom nav) */}
-      <div className="hidden gap-2 md:flex">
-        {(
-          [
-            { id: "home", label: "Overview" },
-            { id: "courses", label: `All Courses (${courses.length})` },
-            { id: "live", label: `Live Classes (${liveClasses.length})` },
-            { id: "profile", label: "Profile & Photo" },
-          ] as { id: StudentTab; label: string }[]
-        ).map((tab) => (
+        <div className="flex items-center gap-2">
           <button
-            key={tab.id}
             type="button"
-            onClick={() => onSelectTab(tab.id)}
-            className={`min-h-[40px] rounded-full border px-4 text-[13px] font-bold transition ${
-              activeTab === tab.id
-                ? "border-cobalt bg-cobalt text-white shadow-sm"
-                : "border-stone bg-white/75 text-ink hover:border-cobalt"
-            }`}
+            onClick={onRefresh}
+            aria-label="Refresh dashboard"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone bg-white text-ink transition hover:border-cobalt hover:text-cobalt lg:hidden"
           >
-            {tab.label}
+            <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin text-cobalt" : ""}`} />
           </button>
-        ))}
+          <Link
+            href="/courses"
+            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-full bg-cobalt px-5 text-[13px] font-bold text-white shadow-sm transition hover:bg-navy"
+          >
+            Browse Courses
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
 
-      {/* Section: HOME */}
+      {/* OVERVIEW TAB */}
       {activeTab === "home" && (
         <div className="space-y-6">
-          {/* Quick Stats Row */}
-          <div className="grid grid-cols-3 gap-3 md:gap-5">
-            <div className="glass-panel p-4 md:p-5">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
-                <BookOpen className="h-3.5 w-3.5 text-cobalt" />
-                <span>Courses</span>
+          {/* 3 Crisp KPI Cards */}
+          <div className="grid grid-cols-3 gap-3 sm:gap-5">
+            <div className="rounded-2xl border border-stone bg-white p-4 shadow-[0_2px_10px_rgba(10,29,92,0.03)] sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                  Courses
+                </span>
+                <span className="hidden h-8 w-8 items-center justify-center rounded-lg bg-iceTint text-cobalt sm:flex">
+                  <BookOpen className="h-4 w-4" />
+                </span>
               </div>
-              <div className="mt-1.5 font-display text-[24px] font-extrabold text-ink md:text-[28px]">
+              <div className="mt-2 font-display text-[26px] font-extrabold leading-none text-ink sm:text-[30px]">
                 {courses.length}
               </div>
             </div>
 
-            <div className="glass-panel p-4 md:p-5">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
-                <Video className="h-3.5 w-3.5 text-amberBrand" />
-                <span>Live</span>
+            <div className="rounded-2xl border border-stone bg-white p-4 shadow-[0_2px_10px_rgba(10,29,92,0.03)] sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                  Live
+                </span>
+                <span className="hidden h-8 w-8 items-center justify-center rounded-lg bg-amberBrand/15 text-amberBrand sm:flex">
+                  <Video className="h-4 w-4" />
+                </span>
               </div>
-              <div className="mt-1.5 font-display text-[24px] font-extrabold text-ink md:text-[28px]">
+              <div className="mt-2 font-display text-[26px] font-extrabold leading-none text-ink sm:text-[30px]">
                 {liveClasses.length}
               </div>
             </div>
 
-            <div className="glass-panel p-4 md:p-5">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
-                <Award className="h-3.5 w-3.5 text-openGreen" />
-                <span>Docs</span>
+            <div className="rounded-2xl border border-stone bg-white p-4 shadow-[0_2px_10px_rgba(10,29,92,0.03)] sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                  Guides
+                </span>
+                <span className="hidden h-8 w-8 items-center justify-center rounded-lg bg-openGreen/15 text-openGreen sm:flex">
+                  <FileText className="h-4 w-4" />
+                </span>
               </div>
-              <div className="mt-1.5 font-display text-[24px] font-extrabold text-ink md:text-[28px]">
+              <div className="mt-2 font-display text-[26px] font-extrabold leading-none text-ink sm:text-[30px]">
                 4
               </div>
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-12">
-            {/* Featured Practice Courses */}
-            <div className="glass-card p-5 sm:p-6 lg:col-span-7">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="mt-tiny">Practice Ready</p>
-                  <h2 className="mt-1 font-display text-[20px] font-extrabold text-ink">
-                    Featured AI Courses
-                  </h2>
-                </div>
+          {/* Main 12-Col Workspace Split */}
+          <div className="grid gap-6 xl:grid-cols-12">
+            {/* Courses List */}
+            <section className="rounded-2xl border border-stone bg-white p-5 shadow-[0_4px_18px_rgba(10,29,92,0.04)] sm:p-6 xl:col-span-8">
+              <div className="flex items-center justify-between border-b border-line pb-4">
+                <h2 className="font-display text-[17px] font-extrabold text-ink">Courses</h2>
                 <button
                   type="button"
                   onClick={() => onSelectTab("courses")}
-                  className="mt-u text-[13px] font-bold text-cobalt"
+                  className="text-[13px] font-bold text-cobalt hover:underline"
                 >
-                  See all &rarr;
+                  View all &rarr;
                 </button>
               </div>
 
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                {featuredPractice.map((c) => (
-                  <article
+              <div className="divide-y divide-line">
+                {courses.slice(0, 4).map((c) => (
+                  <div
                     key={c.id}
-                    className="flex flex-col overflow-hidden rounded-xl border border-stone bg-white/90 transition hover:border-cobalt/50 hover:shadow-md"
+                    className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-iceTint">
-                      <Image
-                        src={coverForCourse(c.slug, c.vertical)}
-                        alt={c.title}
-                        fill
-                        sizes="(max-width: 640px) 90vw, 28vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="flex flex-1 flex-col justify-between p-4">
-                      <div>
-                        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.1em] text-cobalt">
-                          <span>{c.vertical}</span>
-                          <span className="text-openGreen">{naira(c.price_kobo)}</span>
-                        </div>
-                        <h3 className="mt-1.5 text-[15px] font-extrabold leading-snug text-ink">
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-bg">
+                        <Image
+                          src={coverForCourse(c.slug, c.vertical)}
+                          alt={c.title}
+                          fill
+                          sizes="80px"
+                          className="object-cover"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[14px] font-extrabold text-ink sm:text-[15px]">
                           {c.title}
                         </h3>
+                        <p className="mt-0.5 text-[12px] font-semibold text-muted">
+                          {naira(c.price_kobo)} &middot; Guided lessons &amp; docs
+                        </p>
                       </div>
-                      <Link
-                        href={`/learn/${c.slug}`}
-                        className="mt-btn-sm mt-4 w-full"
-                      >
-                        Open Course &rarr;
-                      </Link>
                     </div>
-                  </article>
+                    <Link
+                      href={`/learn/${c.slug}`}
+                      className="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-full bg-cobalt px-4 text-[12px] font-bold text-white transition hover:bg-navy"
+                    >
+                      Open &rarr;
+                    </Link>
+                  </div>
                 ))}
               </div>
-            </div>
+            </section>
 
-            {/* Upcoming Live Classes */}
-            <div className="glass-card p-5 sm:p-6 lg:col-span-5">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="mt-tiny">Live Schedule</p>
-                  <h2 className="mt-1 font-display text-[20px] font-extrabold text-ink">
-                    Upcoming Live Classes
-                  </h2>
-                </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amberBrand/15 text-amberBrand">
-                  <Bell className="h-4 w-4" />
-                </span>
+            {/* Upcoming Live Sessions */}
+            <section className="rounded-2xl border border-stone bg-white p-5 shadow-[0_4px_18px_rgba(10,29,92,0.04)] sm:p-6 xl:col-span-4">
+              <div className="flex items-center justify-between border-b border-line pb-4">
+                <h2 className="font-display text-[17px] font-extrabold text-ink">Upcoming Live</h2>
+                <button
+                  type="button"
+                  onClick={() => onSelectTab("live")}
+                  className="text-[13px] font-bold text-cobalt hover:underline"
+                >
+                  All &rarr;
+                </button>
               </div>
 
               <div className="mt-4 space-y-3">
                 {liveClasses.slice(0, 3).map((lc) => (
                   <div
                     key={lc.id}
-                    className="rounded-xl border border-line bg-white/85 p-4 transition hover:border-cyanBrand"
+                    className="rounded-xl border border-line bg-bg/60 p-4 transition hover:border-cobalt/40"
                   >
-                    <div className="text-[14px] font-extrabold text-ink">{lc.title}</div>
+                    <div className="text-[14px] font-extrabold leading-snug text-ink">
+                      {lc.title}
+                    </div>
                     <div className="mt-1 text-[12px] font-medium text-muted">
                       {new Date(lc.starts_at).toLocaleString()} &middot; {lc.duration_min} mins
                     </div>
@@ -312,62 +267,45 @@ export function StudentPortalView({
                       href={lc.meeting_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-btn-sm mt-3 min-h-[38px]"
+                      className="mt-3 inline-flex min-h-[34px] items-center rounded-full border border-cobalt/30 bg-white px-3.5 text-[12px] font-bold text-cobalt transition hover:bg-cobalt hover:text-white"
                     >
-                      Join Live Class &rarr;
+                      Join Live &rarr;
                     </a>
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           </div>
-
-          {role === "learner" && (
-            <div className="glass-card flex flex-col justify-between gap-4 border-cobalt/20 bg-gradient-to-r from-white to-iceTint/70 p-6 sm:flex-row sm:items-center">
-              <div>
-                <p className="mt-tiny">Teachers &amp; Creators</p>
-                <div className="mt-1 font-display text-[18px] font-extrabold text-ink">
-                  Want to teach AI courses &amp; keep 75% of every sale?
-                </div>
-              </div>
-              <Link href="/teach" className="mt-btn shrink-0">
-                Apply to Teach &rarr;
-              </Link>
-            </div>
-          )}
         </div>
       )}
 
-      {/* Section: COURSES */}
+      {/* COURSES TAB */}
       {activeTab === "courses" && (
-        <div className="glass-card p-5 sm:p-7">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="mt-tiny">Course Library</p>
-              <h2 className="mt-1 font-display text-[22px] font-extrabold text-ink">
-                Available Courses ({filteredCourses.length})
-              </h2>
-            </div>
-            <div className="relative w-full sm:max-w-[260px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+        <section className="rounded-2xl border border-stone bg-white p-5 shadow-[0_4px_18px_rgba(10,29,92,0.04)] sm:p-6">
+          <div className="flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="font-display text-[19px] font-extrabold text-ink">
+              All Courses ({filteredCourses.length})
+            </h2>
+            <div className="flex min-h-[40px] w-full items-center gap-2.5 rounded-full border border-stone bg-bg/50 px-4 focus-within:border-cobalt focus-within:bg-white sm:max-w-[280px]">
+              <Search className="h-4 w-4 shrink-0 text-muted" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search courses..."
-                className="mt-input min-h-[42px] pl-9 text-[13px]"
+                className="w-full bg-transparent text-[13px] font-medium text-ink outline-none placeholder:text-muted/75"
               />
             </div>
           </div>
 
-          <div className="mt-5 divide-y divide-line border-t border-line">
+          <div className="divide-y divide-line">
             {filteredCourses.map((c) => (
               <div
                 key={c.id}
                 className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-iceTint">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-line bg-bg">
                     <Image
                       src={coverForCourse(c.slug, c.vertical)}
                       alt={c.title}
@@ -376,133 +314,113 @@ export function StudentPortalView({
                       className="object-cover"
                     />
                   </div>
-                  <div>
-                    <div className="text-[15px] font-extrabold text-ink">{c.title}</div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-muted">
-                      <span className="font-bold uppercase tracking-[0.08em] text-cobalt">
-                        {c.vertical}
-                      </span>
-                      <span>&middot;</span>
-                      <span className="font-semibold text-openGreen">{naira(c.price_kobo)}</span>
-                      <span>&middot;</span>
-                      <span className="inline-flex items-center gap-1">
-                        <FileText className="h-3 w-3" /> Video + Docs
-                      </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-[15px] font-extrabold text-ink">{c.title}</div>
+                    <div className="mt-0.5 text-[12px] font-semibold text-muted">
+                      <span className="text-openGreen">{naira(c.price_kobo)}</span> &middot; Video
+                      &amp; Study Docs
                     </div>
                   </div>
                 </div>
-                <Link href={`/learn/${c.slug}`} className="mt-btn-sm shrink-0 self-start sm:self-center">
+                <Link
+                  href={`/learn/${c.slug}`}
+                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center self-start rounded-full bg-cobalt px-4 text-[12px] font-bold text-white hover:bg-navy sm:self-center"
+                >
                   Open Course
                 </Link>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Section: LIVE */}
+      {/* LIVE TAB */}
       {activeTab === "live" && (
-        <div className="glass-card p-5 sm:p-7">
-          <p className="mt-tiny">Live Schedule &amp; Reminders</p>
-          <h2 className="mt-1 font-display text-[22px] font-extrabold text-ink">
-            Upcoming Live Video Classes ({liveClasses.length})
+        <section className="rounded-2xl border border-stone bg-white p-5 shadow-[0_4px_18px_rgba(10,29,92,0.04)] sm:p-6">
+          <h2 className="font-display text-[19px] font-extrabold text-ink">
+            Live Video Classes ({liveClasses.length})
           </h2>
-          <p className="mt-1.5 text-[14px] text-muted">
-            Ahead-of-class alerts appear at the top of your Student Portal before every session.
+          <p className="mt-1 text-[13px] text-muted">
+            Alerts appear automatically before each scheduled session.
           </p>
 
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {liveClasses.map((lc) => (
-              <div key={lc.id} className="rounded-xl border border-line bg-white/90 p-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amberBrand/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-navy">
-                  <Bell className="h-3 w-3 text-amberBrand" />
-                  Reminder Active
-                </span>
-                <div className="mt-3 text-[16px] font-extrabold text-ink">{lc.title}</div>
+              <div key={lc.id} className="rounded-xl border border-line bg-bg/50 p-5">
+                <div className="text-[15px] font-extrabold text-ink">{lc.title}</div>
                 <div className="mt-1 text-[13px] text-muted">
                   {new Date(lc.starts_at).toLocaleString()} ({lc.duration_min} mins)
                 </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <a
-                    href={lc.meeting_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-btn-sm min-h-[38px]"
-                  >
-                    Join Live Class &rarr;
-                  </a>
-                  {lc.course_slug && (
-                    <Link
-                      href={`/learn/${lc.course_slug}`}
-                      className="mt-btn-ghost min-h-[38px]"
-                    >
-                      Open Docs
-                    </Link>
-                  )}
-                </div>
+                <a
+                  href={lc.meeting_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-flex min-h-[38px] items-center rounded-full bg-cobalt px-4 text-[12px] font-bold text-white transition hover:bg-navy"
+                >
+                  Join Live Class &rarr;
+                </a>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Section: PROFILE */}
+      {/* PROFILE TAB */}
       {activeTab === "profile" && (
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="glass-card p-6">
-            <p className="mt-tiny">Your Face &amp; Identity</p>
-            <h2 className="mt-1 font-display text-[20px] font-extrabold text-ink">
-              Student Profile Photo
-            </h2>
-            <p className="mt-1.5 text-[13px] text-muted">
-              Upload a clear face photo so your teachers and classmates recognize you in live
-              clinics and across the portal.
+          <section className="rounded-2xl border border-stone bg-white p-6 shadow-[0_4px_18px_rgba(10,29,92,0.04)]">
+            <h2 className="font-display text-[18px] font-extrabold text-ink">Profile Photo</h2>
+            <p className="mt-1 text-[13px] text-muted">
+              Upload your photo so teachers and classmates recognize you in live classes.
             </p>
-
             <div className="mt-5 flex items-center gap-4">
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-cobalt bg-gradient-to-br from-cobalt to-cyanBrand text-[24px] font-extrabold text-white ring-4 ring-iceTint">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-cobalt bg-gradient-to-br from-cobalt to-cyanBrand text-[24px] font-extrabold text-white">
                 {avatarUrl ? (
                   <img src={avatarUrl} alt={displayName} className="h-full w-full object-cover" />
                 ) : (
                   <span>{initials}</span>
                 )}
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <button
                   type="button"
                   disabled={uploadingPhoto}
                   onClick={() => fileInputRef.current?.click()}
-                  className="mt-btn-sm"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-cobalt px-4 text-[12px] font-bold text-white hover:bg-navy"
                 >
-                  <Camera className="h-4 w-4" />
+                  <Camera className="h-3.5 w-3.5" />
                   {uploadingPhoto ? "Saving..." : avatarUrl ? "Replace Photo" : "Upload Photo"}
                 </button>
                 <p className="text-[12px] text-muted">JPG, PNG, or WebP &middot; max 5 MB</p>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div className="glass-card space-y-3 p-6">
-            <p className="mt-tiny">Account Details</p>
-            <h2 className="mt-1 font-display text-[20px] font-extrabold text-ink">
-              {displayName}
-            </h2>
-            <div className="space-y-2 border-t border-line pt-3 text-[14px]">
-              <div className="flex justify-between">
-                <span className="text-muted">Email</span>
-                <span className="font-semibold text-ink">{email || "—"}</span>
+          <section className="space-y-3 rounded-2xl border border-stone bg-white p-6 shadow-[0_4px_18px_rgba(10,29,92,0.04)]">
+            <h2 className="font-display text-[18px] font-extrabold text-ink">Account</h2>
+            <div className="space-y-2 border-t border-line pt-3 text-[13px]">
+              <div className="flex justify-between gap-2">
+                <span className="text-muted">Name</span>
+                <span className="font-bold text-ink">{displayName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted">Account Role</span>
-                <span className="font-semibold text-cobalt">{roleLabel(role)}</span>
+              <div className="flex justify-between gap-2">
+                <span className="text-muted">Email</span>
+                <span className="truncate font-bold text-ink">{email || "—"}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-muted">Role</span>
+                <span className="font-bold text-cobalt">{roleLabel(role)}</span>
               </div>
             </div>
             <div className="pt-2">
-              <Link href="/teach" className="mt-btn-ghost w-full">
+              <Link
+                href="/teach"
+                className="inline-flex min-h-[40px] w-full items-center justify-center rounded-full border border-stone bg-white text-[13px] font-bold text-ink transition hover:border-cobalt hover:text-cobalt"
+              >
                 Apply to Teach on AIVERSE &rarr;
               </Link>
             </div>
-          </div>
+          </section>
         </div>
       )}
     </div>

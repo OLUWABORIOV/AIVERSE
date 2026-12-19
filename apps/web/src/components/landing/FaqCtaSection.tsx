@@ -47,12 +47,12 @@ export function FaqCtaSection() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/learn/ai-book-creation" className="mt-btn-amber">
+              <Link href="/learn/prompt-engineering-productivity" className="mt-btn-amber rounded-full">
                 Start Free Course &rarr;
               </Link>
               <Link
                 href="/teach"
-                className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-[6px] border-[1.5px] border-white/80 px-5 text-[14px] font-semibold text-white transition hover:bg-white hover:text-cobalt"
+                className="inline-flex min-h-[48px] items-center justify-center whitespace-nowrap rounded-full border-[1.5px] border-white/80 px-5 text-[14px] font-semibold text-white transition hover:bg-white hover:text-cobalt"
               >
                 Teach on AIVERSE
               </Link>

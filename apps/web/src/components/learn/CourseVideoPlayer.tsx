@@ -76,9 +76,10 @@ export function CourseVideoPlayer({
         <div>
           <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-stone bg-navy shadow-inner">
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${lesson.youtubeId}?rel=0`}
+              src={`https://www.youtube.com/embed/${lesson.youtubeId}?rel=0`}
               title={lesson.youtubeTitle}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
               className="h-full w-full"
             />

@@ -27,7 +27,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="App bottom navigation"
-      className="glass-bottom-nav fixed bottom-0 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="glass-bottom-nav fixed bottom-0 left-0 right-0 z-40 pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-4 px-2 py-1.5">
         {items.map((item) => {

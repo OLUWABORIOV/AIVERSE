@@ -6,6 +6,22 @@ import { supabase } from "@/lib/supabase";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = 2500
+): Promise<Response | null> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } catch {
+    return null;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 export interface ApiCourseRow {
   id: string;
   title: string;
@@ -145,17 +161,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (explicitToken?: string | null) => {
       setBusy(true);
       try {
+        const { data: sessionData } = await supabase.auth.getSession();
         const activeToken =
           explicitToken !== undefined
             ? explicitToken
-            : (await supabase.auth.getSession()).data.session?.access_token ?? null;
+            : sessionData.session?.access_token ?? null;
 
         setToken(activeToken);
 
-        // Fetch public courses & live classes in parallel
-        const [cRes, lRes] = await Promise.all([
-          fetch(`${API_URL}/courses`).catch(() => null),
-          fetch(`${API_URL}/courses/live-classes`).catch(() => null),
+        if (activeToken && sessionData.session?.user) {
+          const sUser = sessionData.session.user;
+          setUserId(sUser.id);
+          setEmail(sUser.email ?? null);
+          const fallbackName =
+            (sUser.user_metadata?.full_name as string | undefined) ||
+            (sUser.email ? sUser.email.split("@")[0] : "Learner");
+          setFullName(fallbackName);
+          const localPic = loadLocalAvatar(sUser.id);
+          if (localPic) setAvatarUrl(localPic);
+        } else {
+          setUserId(null);
+          setEmail(null);
+          setFullName("");
+          setRole("learner");
+          setAvatarUrl(loadLocalAvatar(null));
+        }
+
+        // Unblock the UI immediately once session is resolved (~20ms)
+        setAuthChecked(true);
+
+        // Fetch public courses, live classes, and profile in parallel with fast 2.5s timeout
+        const [cRes, lRes, meRes] = await Promise.all([
+          fetchWithTimeout(`${API_URL}/courses`, {}, 2500),
+          fetchWithTimeout(`${API_URL}/courses/live-classes`, {}, 2500),
+          activeToken
+            ? fetchWithTimeout(
+                `${API_URL}/auth/me`,
+                { headers: { Authorization: `Bearer ${activeToken}` } },
+                2500
+              )
+            : Promise.resolve(null),
         ]);
 
         if (cRes && cRes.ok) {
@@ -181,39 +226,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setLiveClasses(SAMPLE_LIVE_ROWS);
         }
 
-        if (activeToken) {
-          const { data: sessionData } = await supabase.auth.getSession();
-          const sUser = sessionData.session?.user;
-          if (sUser) {
-            setUserId(sUser.id);
-            setEmail(sUser.email ?? null);
-            const fallbackName =
-              (sUser.user_metadata?.full_name as string | undefined) ||
-              (sUser.email ? sUser.email.split("@")[0] : "Learner");
-            setFullName(fallbackName);
-            const localPic = loadLocalAvatar(sUser.id);
-            if (localPic) setAvatarUrl(localPic);
-          }
-
-          try {
-            const meRes = await fetch(`${API_URL}/auth/me`, {
-              headers: { Authorization: `Bearer ${activeToken}` },
-            });
-            if (meRes.ok) {
-              const me = await meRes.json();
-              setRole(me.role || "learner");
-              if (me.full_name) setFullName(me.full_name);
-              if (me.avatar_url) setAvatarUrl(me.avatar_url);
-            }
-          } catch {
-            // Keep session info when API is unreachable
-          }
-        } else {
-          setUserId(null);
-          setEmail(null);
-          setFullName("");
-          setRole("learner");
-          setAvatarUrl(loadLocalAvatar(null));
+        if (meRes && meRes.ok) {
+          const me = await meRes.json();
+          setRole(me.role || "learner");
+          if (me.full_name) setFullName(me.full_name);
+          if (me.avatar_url) setAvatarUrl(me.avatar_url);
         }
       } finally {
         setBusy(false);

@@ -75,10 +75,9 @@ body {
 }
 
 .glass-nav {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(217, 226, 242, 0.8);
+  background: #FFFFFF;
+  border-bottom: 1px solid #D9E2F2;
+  box-shadow: 0 2px 10px rgba(10, 29, 92, 0.05);
 }
 
 .glass-bottom-nav {
@@ -338,3 +337,177 @@ body {
 .mt-details[open] summary::after {
   content: "–";
 }
+
+/* ============================================================================
+   Night Mode (html.dark) — Midnight Navy, Royal Cobalt, Sky Cyan & Warm Amber
+   ============================================================================ */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: radial-gradient(circle at 90% 4%, rgba(69, 184, 236, 0.14), transparent 36%),
+    radial-gradient(circle at 10% 35%, rgba(18, 51, 156, 0.25), transparent 40%),
+    #070E24;
+  color: #F1F5FF;
+}
+
+html.dark .glass-nav {
+  background: #0A1432;
+  border-bottom: 1px solid #1D2E5E;
+  box-shadow: 0 2px 14px rgba(3, 8, 22, 0.45);
+}
+
+html.dark .glass-card,
+html.dark .mt-card {
+  background: rgba(15, 27, 61, 0.86);
+  border-color: rgba(69, 184, 236, 0.22);
+  box-shadow: 0 18px 42px -12px rgba(2, 6, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html.dark .glass-panel {
+  background: rgba(15, 27, 61, 0.72);
+  border-color: rgba(45, 70, 128, 0.75);
+  box-shadow: 0 10px 28px -8px rgba(2, 6, 20, 0.42);
+}
+
+html.dark .glass-float {
+  background: rgba(13, 24, 54, 0.92);
+  border-color: rgba(69, 184, 236, 0.35);
+  box-shadow: 0 16px 36px -8px rgba(2, 6, 20, 0.6);
+}
+
+html.dark .glass-bottom-nav {
+  background: rgba(10, 20, 50, 0.94);
+  border-top: 1px solid #1D2E5E;
+}
+
+html.dark .mt-tiny {
+  color: #45B8EC;
+}
+
+html.dark .mt-h1,
+html.dark .mt-h2,
+html.dark .mt-details summary {
+  color: #F4F7FF;
+}
+
+html.dark .mt-details summary::after {
+  color: #45B8EC;
+}
+
+html.dark .mt-btn,
+html.dark .mt-btn-sm {
+  background: #2451D1;
+  border-color: #2451D1;
+  color: #FFFFFF;
+}
+
+html.dark .mt-btn:hover,
+html.dark .mt-btn-sm:hover {
+  background: #3362EB;
+  border-color: #3362EB;
+}
+
+html.dark .mt-btn-ghost {
+  background: rgba(15, 27, 61, 0.65);
+  border-color: #45B8EC;
+  color: #45B8EC;
+}
+
+html.dark .mt-btn-ghost:hover {
+  background: #45B8EC;
+  color: #070E24;
+}
+
+html.dark .mt-input {
+  background: #0D1836;
+  border-color: #24386E;
+  color: #F4F7FF;
+}
+
+html.dark .mt-input::placeholder {
+  color: #8A9DC7;
+}
+
+html.dark .mt-input:focus {
+  border-color: #45B8EC;
+  box-shadow: 0 0 0 3px rgba(69, 184, 236, 0.25);
+}
+
+html.dark .skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(22, 37, 79, 0.8) 25%,
+    rgba(36, 61, 122, 0.95) 50%,
+    rgba(22, 37, 79, 0.8) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* Global Tailwind Surface & Text Adaptation in Night Mode */
+html.dark .bg-bg {
+  background-color: #070E24;
+}
+
+html.dark .bg-bg\/60,
+html.dark .bg-bg\/80,
+html.dark .bg-bg\/50 {
+  background-color: rgba(10, 20, 50, 0.72);
+}
+
+html.dark .bg-canvas,
+html.dark .bg-canvas\/85,
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/75,
+html.dark .bg-white\/55 {
+  background-color: #0F1B3D;
+}
+
+html.dark .bg-iceTint,
+html.dark .bg-bone,
+html.dark .bg-iceTint\/65,
+html.dark .bg-iceTint\/70,
+html.dark .bg-iceTint\/80,
+html.dark .bg-iceTint\/90 {
+  background-color: rgba(69, 184, 236, 0.14);
+}
+
+html.dark .text-ink {
+  color: #F1F5FF;
+}
+
+html.dark .text-muted,
+html.dark .text-mutedAlt {
+  color: #A4B4D6;
+}
+
+html.dark .text-bodyDark {
+  color: #CBD6EE;
+}
+
+html.dark .text-cobalt {
+  color: #6CCBF4;
+}
+
+html.dark .border-stone,
+html.dark .border-line,
+html.dark .border-stone\/90 {
+  border-color: #1F3263;
+}
+
+html.dark .divide-line > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-stone > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1F3263;
+}
+
+html.dark select,
+html.dark option {
+  background-color: #0D1836;
+  color: #F1F5FF;
+}
+

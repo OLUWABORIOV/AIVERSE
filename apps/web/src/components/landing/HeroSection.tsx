@@ -33,13 +33,13 @@ export function HeroSection() {
             </h1>
 
             <p className="mt-5 max-w-[520px] text-[16px] font-medium leading-[1.68] text-muted">
-              Learn AI Governance, Workflow Automation, and practical AI step by step through
-              prerecorded YouTube classes, downloadable policy docs, and live clinics across Africa.
+              Learn practical AI step by step through guided video lessons, downloadable workbooks,
+              and live online classes across Africa.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link href="/learn/ai-governance-africa" className="mt-btn">
-                Try Free AI Governance &rarr;
+              <Link href="/courses" className="mt-btn">
+                Explore Courses &rarr;
               </Link>
               <Link href="/app" className="mt-btn-ghost min-h-[48px]">
                 Open Learning App
@@ -109,10 +109,10 @@ export function HeroSection() {
                 </span>
                 <div className="min-w-0">
                   <div className="truncate text-[12px] font-extrabold text-ink">
-                    AI Governance &middot; 3 Templates
+                    Guided Video &amp; Docs
                   </div>
                   <div className="truncate text-[11px] font-medium text-muted">
-                    NDPA &amp; bias audit ready
+                    Step-by-step practice labs
                   </div>
                 </div>
               </div>
@@ -123,7 +123,7 @@ export function HeroSection() {
                 </span>
                 <div className="min-w-0">
                   <div className="truncate text-[12px] font-extrabold text-ink">
-                    Live + Prerecorded Clinics
+                    Live Online Clinics
                   </div>
                   <div className="truncate text-[11px] font-medium text-muted">
                     Alerts ahead of class

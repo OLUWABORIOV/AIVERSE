@@ -157,9 +157,9 @@ export function TeacherStudioView({
             >
               <option value="student">Students</option>
               <option value="business">Businesses</option>
-              <option value="government">AI Governance</option>
+              <option value="government">Governance &amp; Policy</option>
               <option value="school">Schools</option>
-              <option value="kid">Kids AI Lab</option>
+              <option value="kid">Youth &amp; Beginners</option>
             </select>
           </div>
           <div>

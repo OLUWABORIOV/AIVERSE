@@ -3,28 +3,42 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import {
+  BookOpen,
+  Compass,
+  GraduationCap,
+  LayoutDashboard,
+  Menu,
+  Moon,
+  Sparkles,
+  Sun,
+  X,
+} from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
+import { useTheme } from "@/context/ThemeContext";
 import { initialsFor } from "@/components/dashboard/types";
 
 const MARKETING_LINKS = [
-  { href: "/courses", label: "Courses", match: "/courses" },
-  { href: "/learn/ai-governance-africa", label: "AI Governance", match: "/learn/ai-governance-africa" },
-  { href: "/#how-it-works", label: "How It Works", match: "/#how-it-works" },
-  { href: "/teach", label: "Teach", match: "/teach" },
+  { href: "/courses", label: "Courses", match: "/courses", icon: BookOpen },
+  { href: "/#how-it-works", label: "How It Works", match: "/#how-it-works", icon: Compass },
+  { href: "/#testimonials", label: "Testimonials", match: "/#testimonials", icon: Sparkles },
+  { href: "/teach", label: "Teach", match: "/teach", icon: GraduationCap },
 ];
 
 const APP_LINKS = [
-  { href: "/dashboard", label: "Portal", match: "/dashboard" },
-  { href: "/courses", label: "All Courses", match: "/courses" },
-  { href: "/learn/ai-governance-africa", label: "AI Governance", match: "/learn" },
+  { href: "/dashboard", label: "Portal", match: "/dashboard", icon: LayoutDashboard },
+  { href: "/courses", label: "All Courses", match: "/courses", icon: BookOpen },
 ];
 
 export function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { email, fullName, avatarUrl, signOut } = useAppContext();
+  const { theme, mounted, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const logoSrc =
+    mounted && theme === "dark" ? "/brand/aiverse-logo-dark.svg" : "/brand/aiverse-logo-light.svg";
 
   const isAppRoute =
     pathname.startsWith("/dashboard") || pathname.startsWith("/learn") || pathname === "/app";
@@ -44,17 +58,31 @@ export function Navbar() {
 
   if (isAuthRoute) {
     return (
-      <header className="glass-nav sticky top-0 z-50 h-[68px] text-ink print:hidden">
+      <header className="glass-nav sticky top-0 z-50 h-[72px] text-ink print:hidden">
         <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between px-[5vw] md:px-6">
           <Link href="/" className="inline-flex shrink-0 items-center" aria-label="AIVERSE Africa Home">
-            <img src="/brand/aiverse-logo-light.svg" alt="AIVERSE Africa" className="h-9 w-auto" />
+            <img src={logoSrc} alt="AIVERSE Africa" className="h-9 w-auto" />
           </Link>
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center text-[14px] font-semibold text-ink transition hover:text-cobalt"
-          >
-            &larr; <span className="mt-u ml-1.5">Back to Website</span>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone bg-white text-ink transition hover:border-cobalt hover:text-cobalt"
+            >
+              {mounted && theme === "dark" ? (
+                <Sun className="h-4 w-4 text-amberBrand" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+            <Link
+              href="/"
+              className="inline-flex min-h-[40px] items-center rounded-full border border-stone bg-white px-4 text-[13px] font-semibold text-ink transition hover:border-cobalt hover:text-cobalt"
+            >
+              &larr; Back to Website
+            </Link>
+          </div>
         </div>
       </header>
     );
@@ -63,7 +91,7 @@ export function Navbar() {
   const navLinks = isAppRoute ? APP_LINKS : MARKETING_LINKS;
 
   return (
-    <header className="glass-nav sticky top-0 z-50 h-[68px] text-ink print:hidden">
+    <header className="glass-nav sticky top-0 z-50 h-[72px] text-ink print:hidden">
       <div className="mx-auto flex h-full max-w-[1160px] items-center justify-between gap-3 px-[5vw] md:px-6">
         <Link
           href={isAppRoute ? "/dashboard" : "/"}
@@ -82,12 +110,17 @@ export function Navbar() {
               </span>
             </>
           ) : (
-            <img src="/brand/aiverse-logo-light.svg" alt="AIVERSE Africa" className="h-9 w-auto" />
+            <img src={logoSrc} alt="AIVERSE Africa" className="h-9 w-auto" />
           )}
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        {/* Rounded-full floating pill capsule nav (sms.ai4africa.app style) */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-1 rounded-full border border-stone/90 bg-white px-2 py-1.5 shadow-[0_2px_12px_rgba(10,29,92,0.06)] md:flex"
+        >
           {navLinks.map((item) => {
+            const Icon = item.icon;
             const isActive =
               item.match === "/learn"
                 ? pathname.startsWith("/learn")
@@ -96,36 +129,47 @@ export function Navbar() {
               <Link
                 key={item.label}
                 href={item.href}
-                className={`inline-flex min-h-[44px] items-center text-[14px] transition hover:text-cobalt hover:shadow-[inset_0_-2px_0_#45B8EC] ${
-                  isActive ? "mt-u font-bold text-cobalt" : "font-semibold text-ink"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] transition ${
+                  isActive
+                    ? "bg-iceTint font-bold text-cobalt"
+                    : "font-medium text-muted hover:bg-bg hover:text-ink"
                 }`}
               >
-                {item.label}
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={isActive ? 2.2 : 1.8} />
+                <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          {isAppRoute && (
-            <Link
-              href="/"
-              className="inline-flex min-h-[44px] items-center px-2 text-[13px] font-semibold text-muted hover:text-cobalt"
-            >
-              Website ↗
-            </Link>
-          )}
+        <div className="hidden items-center gap-2.5 md:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Day mode" : "Night mode"}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone bg-white text-ink transition hover:border-cobalt hover:text-cobalt"
+          >
+            {mounted && theme === "dark" ? (
+              <Sun className="h-4 w-4 text-amberBrand" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
 
           {email ? (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               {!isAppRoute ? (
-                <Link href="/app" className="mt-btn-sm">
+                <Link
+                  href="/app"
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-cobalt px-5 text-[13px] font-bold text-white shadow-sm transition hover:bg-navy"
+                >
                   Open App
                 </Link>
               ) : (
                 <Link
                   href="/dashboard?tab=profile"
-                  className="inline-flex items-center gap-2 rounded-full border border-stone bg-white/85 py-1 pl-1 pr-3 transition hover:border-cobalt"
+                  className="inline-flex items-center gap-2 rounded-full border border-stone bg-white py-1 pl-1 pr-3.5 transition hover:border-cobalt"
                 >
                   <span className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-cobalt text-[11px] font-extrabold text-white">
                     {avatarUrl ? (
@@ -139,7 +183,10 @@ export function Navbar() {
                   </span>
                 </Link>
               )}
-              <button onClick={handleLogout} className="mt-btn-ghost min-h-[38px] px-3.5 text-[12px]">
+              <button
+                onClick={handleLogout}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-stone bg-white px-4 text-[13px] font-semibold text-ink transition hover:border-cobalt hover:text-cobalt"
+              >
                 Sign out
               </button>
             </div>
@@ -147,11 +194,14 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="inline-flex min-h-[44px] items-center px-2 text-[14px] font-semibold text-ink hover:text-cobalt"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-stone bg-white px-4 text-[13px] font-semibold text-ink transition hover:border-cobalt hover:text-cobalt"
               >
-                <span className="mt-u">Log in</span>
+                Log in
               </Link>
-              <Link href="/app" className="mt-btn-sm">
+              <Link
+                href="/app"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-cobalt px-5 text-[13px] font-bold text-white shadow-sm transition hover:bg-navy"
+              >
                 Open App
               </Link>
             </>
@@ -159,6 +209,18 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone bg-white text-ink"
+          >
+            {mounted && theme === "dark" ? (
+              <Sun className="h-4 w-4 text-amberBrand" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+          </button>
           {email && (
             <Link
               href="/dashboard?tab=profile"
@@ -176,7 +238,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-lg border border-stone bg-white/90 text-cobalt"
+            className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-full border border-stone bg-white text-cobalt"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -184,27 +246,22 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-b border-stone bg-white/95 px-[5vw] pb-5 pt-3 backdrop-blur-xl md:hidden">
-          <nav className="flex flex-col border-t border-line">
-            {navLinks.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center border-b border-line text-[14px] font-bold text-ink"
-              >
-                {item.label}
-              </Link>
-            ))}
-            {isAppRoute && (
-              <Link
-                href="/"
-                onClick={() => setMobileOpen(false)}
-                className="flex min-h-[44px] items-center border-b border-line text-[14px] font-semibold text-muted"
-              >
-                Website ↗
-              </Link>
-            )}
+        <div className="border-b border-stone bg-white px-[5vw] pb-5 pt-3 md:hidden">
+          <nav className="flex flex-col gap-1 border-t border-line pt-3">
+            {navLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex min-h-[44px] items-center gap-2.5 rounded-full px-3.5 text-[14px] font-bold text-ink transition hover:bg-iceTint hover:text-cobalt"
+                >
+                  <Icon className="h-4 w-4 text-cobalt" />
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="mt-4">
@@ -213,13 +270,13 @@ export function Navbar() {
                 <Link
                   href="/app"
                   onClick={() => setMobileOpen(false)}
-                  className="mt-btn-sm flex-1"
+                  className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-full bg-cobalt px-5 text-[13px] font-bold text-white"
                 >
                   Open App
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="mt-btn-ghost min-h-[42px] px-4 text-[13px]"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-stone bg-white px-4 text-[13px] font-semibold text-ink"
                 >
                   Sign out
                 </button>
@@ -229,14 +286,14 @@ export function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="mt-btn-ghost"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-stone bg-white px-4 text-[13px] font-semibold text-ink"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/app"
                   onClick={() => setMobileOpen(false)}
-                  className="mt-btn-sm"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full bg-cobalt px-5 text-[13px] font-bold text-white"
                 >
                   Open App
                 </Link>

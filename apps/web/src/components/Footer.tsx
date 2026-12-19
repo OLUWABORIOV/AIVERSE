@@ -9,6 +9,7 @@ export function Footer() {
   const hideFooter =
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/learn") ||
+    pathname === "/assistant" ||
     pathname === "/login" ||
     pathname === "/signup";
 

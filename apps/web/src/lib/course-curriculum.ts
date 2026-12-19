@@ -146,8 +146,8 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
         moduleLabel: "Module 01",
         title: "What Is AI Governance & Why It Matters",
         durationLabel: "12 mins",
-        youtubeId: "F07Q8vQ9G4o",
-        youtubeTitle: "The Importance of AI Governance (IBM Technology)",
+        youtubeId: "f6dx3Yh-Tww",
+        youtubeTitle: "What is AI governance? (IBM Research)",
         summary:
           "Understand the four pillars of AI governance—accountability, transparency, safety, and fairness—and map how African organizations apply them under NDPA, DPA, and POPIA.",
         practiceTask:
@@ -160,7 +160,7 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
         moduleLabel: "Module 02",
         title: "AI Ethics, Dataset Bias & Fairness Audits",
         durationLabel: "11 mins",
-        youtubeId: "A-5L5xW3sMA",
+        youtubeId: "aGwYtUzMQUk",
         youtubeTitle: "What is AI Ethics? (IBM Technology)",
         summary:
           "See how skewed datasets create hidden failures in credit scoring, hiring, and education, and run a structured fairness audit before deployment.",
@@ -174,8 +174,8 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
         moduleLabel: "Module 03",
         title: "Implementing Guardrails & Acceptable Use Policy",
         durationLabel: "13 mins",
-        youtubeId: "68t9Kk9-1Q0",
-        youtubeTitle: "How to Implement AI Ethics (IBM Technology)",
+        youtubeId: "vRuFgodfAQs",
+        youtubeTitle: "What is AI Governance? (Standarity)",
         summary:
           "Turn principles into day-to-day operational rules: PII redaction, human-in-the-loop sign-off, vendor review checklists, and rapid incident escalation.",
         practiceTask:
@@ -188,8 +188,8 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
         moduleLabel: "Module 04",
         title: "Responsible AI Leadership & Compliance Readiness",
         durationLabel: "11 mins",
-        youtubeId: "B97G11h5j6I",
-        youtubeTitle: "Responsible AI: Governance, Ethics & Best Practices (IBM Technology)",
+        youtubeId: "w_3L1Bf2P_g",
+        youtubeTitle: "Introduction to Responsible AI (Google Cloud)",
         summary:
           "Prepare executive briefings, quarterly risk reviews, and measurable governance KPIs so leadership backs safe AI innovation.",
         practiceTask:
@@ -230,6 +230,84 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
       startsAtIso: DEFAULT_HOURS_AHEAD_2,
     },
   },
+  "ai-chatbot-101": {
+    slug: "ai-chatbot-101",
+    lessons: [
+      {
+        order: 1,
+        moduleLabel: "Module 01",
+        title: "Build an AI WhatsApp Assistant (Step-by-Step)",
+        durationLabel: "14 mins",
+        youtubeId: "iguqEFLuWx0",
+        youtubeTitle: "How to Build an AI WhatsApp Assistant for Your NGO (Step-by-Step) | AI4Africa | SIMS26",
+        summary:
+          "Follow this hands-on AI4Africa walkthrough to design, connect, and launch a real working AI WhatsApp assistant tailored for local teams, NGOs, and businesses.",
+        practiceTask:
+          "Draft your assistant's welcome message, top 5 FAQ answers, and a human escalation rule for sensitive requests.",
+        isPrerecorded: true,
+        docId: "sme-playbook",
+      },
+      {
+        order: 2,
+        moduleLabel: "Module 02",
+        title: "Automating Flows & Memory with AI Agents",
+        durationLabel: "12 mins",
+        youtubeId: "GuaKeDS6UKU",
+        youtubeTitle: "n8n Quick Start Tutorial: Build Your First AI Agent",
+        summary:
+          "Connect triggers, memory, and approved knowledge sources so your assistant answers consistently and routes complex inquiries cleanly.",
+        practiceTask:
+          "Map out your WhatsApp message triage flow (Pricing, Support, Escalation) using the SME Automation Playbook.",
+        isPrerecorded: true,
+        docId: "sme-playbook",
+      },
+      {
+        order: 3,
+        moduleLabel: "Module 03",
+        title: "Responsible AI & Human Escalation Guardrails",
+        durationLabel: "10 mins",
+        youtubeId: "w_3L1Bf2P_g",
+        youtubeTitle: "Introduction to Responsible AI (Google Cloud)",
+        summary:
+          "Keep customer trust high with clear AI disclosures, privacy rules for WhatsApp chats, and safe escalation hand-offs.",
+        practiceTask:
+          "Review Section 2 & 4 of the Acceptable Use Policy template and confirm your bot never requests passwords, PINs, or OTPs.",
+        isPrerecorded: true,
+        docId: "policy-template",
+      },
+    ],
+    documents: AUTOMATION_DOCS,
+    quiz: {
+      id: "chat-q1",
+      prompt:
+        "When launching a WhatsApp AI assistant for your organization, which setup practice keeps users safe and builds trust?",
+      options: [
+        {
+          id: "correct",
+          label: "Disclose it is an AI assistant, answer from approved FAQs, and escalate disputes or sensitive requests to a human",
+          isCorrect: true,
+        },
+        {
+          id: "wrong-1",
+          label: "Ask customers to send OTPs and bank PINs inside the WhatsApp chat",
+          isCorrect: false,
+        },
+        {
+          id: "wrong-2",
+          label: "Hide human contact details completely even when the bot cannot answer",
+          isCorrect: false,
+        },
+      ],
+    },
+    liveSession: {
+      title: "Weekend AI Clinic: Build a WhatsApp Business Helper",
+      dateLabel: "Upcoming · Live Build Session",
+      duration: "90 mins",
+      host: "Chidi Nwosu",
+      meetingUrl: "https://meet.jit.si/aiverse-whatsapp-clinic",
+      startsAtIso: DEFAULT_HOURS_AHEAD_26,
+    },
+  },
   "ai-sme-workflow-automation": {
     slug: "ai-sme-workflow-automation",
     lessons: [
@@ -237,9 +315,9 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
         order: 1,
         moduleLabel: "Module 01",
         title: "Foundations of AI Agents & Workflow Automation",
-        durationLabel: "10 mins",
-        youtubeId: "-Mip_TAht3M",
-        youtubeTitle: "AI Agents & Generative AI Workflows (IBM Technology)",
+        durationLabel: "12 mins",
+        youtubeId: "GuaKeDS6UKU",
+        youtubeTitle: "n8n Quick Start Tutorial: Build Your First AI Agent",
         summary:
           "Break down repetitive customer support, invoice tracking, and reporting tasks to pick high-impact workflows suited for African SMEs.",
         practiceTask:
@@ -250,10 +328,10 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
       {
         order: 2,
         moduleLabel: "Module 02",
-        title: "Governance Guardrails for Live Automations",
-        durationLabel: "12 mins",
-        youtubeId: "F07Q8vQ9G4o",
-        youtubeTitle: "The Importance of AI Governance (IBM Technology)",
+        title: "Building, Testing & Deploying Agent Workflows",
+        durationLabel: "14 mins",
+        youtubeId: "p0iMDGBMtrc",
+        youtubeTitle: "Step-by-Step AI Agent Tutorial: Build, Test, and Deploy (Google Cloud)",
         summary:
           "Add human escalation rules, spending caps, and safe fallback messages before connecting AI bots to WhatsApp or accounting folders.",
         practiceTask:
@@ -264,10 +342,10 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
       {
         order: 3,
         moduleLabel: "Module 03",
-        title: "Measuring ROI & Responsible Team Adoption",
+        title: "Scaling AI Agents & MCP Safely Across Teams",
         durationLabel: "11 mins",
-        youtubeId: "B97G11h5j6I",
-        youtubeTitle: "Responsible AI & Best Practices (IBM Technology)",
+        youtubeId: "yKPAwTF1SGY",
+        youtubeTitle: "Preparing IT for AI Agents: How MCP Shapes the Future of AI (IBM Technology)",
         summary:
           "Track first-response speed, hours saved, and error rates over 30 days while keeping your team compliant with your Acceptable Use Policy.",
         practiceTask:
@@ -308,6 +386,122 @@ export const COURSE_CURRICULA: Record<string, CourseCurriculum> = {
       startsAtIso: DEFAULT_HOURS_AHEAD_26,
     },
   },
+  "prompt-engineering-productivity": {
+    slug: "prompt-engineering-productivity",
+    lessons: [
+      {
+        order: 1,
+        moduleLabel: "Module 01",
+        title: "Structured Prompt Architecture & Context Framing",
+        durationLabel: "11 mins",
+        youtubeId: "w_3L1Bf2P_g",
+        youtubeTitle: "Introduction to Responsible AI (Google Cloud)",
+        summary:
+          "Move beyond vague one-line prompts. Learn role, context, constraints, output schema, and self-check framing for consistent high-quality outputs.",
+        practiceTask:
+          "Convert one messy daily email or meeting task into a reusable 4-part structured prompt template.",
+        isPrerecorded: true,
+        docId: "gov-framework",
+      },
+      {
+        order: 2,
+        moduleLabel: "Module 02",
+        title: "Verification Habits & Safe Workplace Use",
+        durationLabel: "10 mins",
+        youtubeId: "f6dx3Yh-Tww",
+        youtubeTitle: "What is AI governance? (IBM Research)",
+        summary:
+          "Catch hallucinations before sharing work, protect confidential company data, and build lightweight review routines for teams.",
+        practiceTask:
+          "Use the Acceptable Use Policy green/red list to verify three prompts you plan to run this week.",
+        isPrerecorded: true,
+        docId: "policy-template",
+      },
+    ],
+    documents: [GOVERNANCE_DOCS[2], GOVERNANCE_DOCS[0]],
+    quiz: {
+      id: "prompt-q1",
+      prompt: "Which habit most reliably improves the accuracy of workplace AI outputs?",
+      options: [
+        {
+          id: "correct",
+          label: "Provide clear context, desired format, and verify factual claims against trusted sources before sending",
+          isCorrect: true,
+        },
+        {
+          id: "wrong-1",
+          label: "Paste confidential client records directly and send the first response unchecked",
+          isCorrect: false,
+        },
+      ],
+    },
+    liveSession: {
+      title: "Live Clinic: Building Reusable Team Prompt Systems",
+      dateLabel: "Upcoming · Practical Workshop",
+      duration: "60 mins",
+      host: "AIVERSE Faculty",
+      meetingUrl: "https://meet.jit.si/aiverse-live-clinic",
+      startsAtIso: DEFAULT_HOURS_AHEAD_26,
+    },
+  },
+  "ai-data-analytics-decisions": {
+    slug: "ai-data-analytics-decisions",
+    lessons: [
+      {
+        order: 1,
+        moduleLabel: "Module 01",
+        title: "Turning Operational Logs into Executive Briefs",
+        durationLabel: "12 mins",
+        youtubeId: "p0iMDGBMtrc",
+        youtubeTitle: "Step-by-Step AI Agent Tutorial (Google Cloud)",
+        summary:
+          "Clean messy CSV exports, verify column math explicitly, and synthesize crisp Monday executive summaries for leadership.",
+        practiceTask:
+          "Draft a 3-bullet KPI summary template (Wins, Risks, Next Actions) using the SME Automation Playbook.",
+        isPrerecorded: true,
+        docId: "sme-playbook",
+      },
+      {
+        order: 2,
+        moduleLabel: "Module 02",
+        title: "Data Privacy & Bias Checks in Reporting",
+        durationLabel: "11 mins",
+        youtubeId: "aGwYtUzMQUk",
+        youtubeTitle: "What is AI Ethics? (IBM Technology)",
+        summary:
+          "Spot skewed metrics, anonymize customer tables before analysis, and document assumptions transparently.",
+        practiceTask:
+          "Run the Dataset & Context Readiness section of the Audit Checklist on a sample report.",
+        isPrerecorded: true,
+        docId: "bias-checklist",
+      },
+    ],
+    documents: [AUTOMATION_DOCS[0], GOVERNANCE_DOCS[1]],
+    quiz: {
+      id: "data-q1",
+      prompt: "Before summarizing sales or customer logs with AI, what is the safest first step?",
+      options: [
+        {
+          id: "correct",
+          label: "Strip sensitive personal identifiers and double-check every calculated total against the source sheet",
+          isCorrect: true,
+        },
+        {
+          id: "wrong-1",
+          label: "Trust AI-estimated totals without comparing against the raw spreadsheet",
+          isCorrect: false,
+        },
+      ],
+    },
+    liveSession: {
+      title: "Live Clinic: Executive Reporting & KPI Briefs with AI",
+      dateLabel: "Upcoming · Analytics Session",
+      duration: "60 mins",
+      host: "Amina Osei",
+      meetingUrl: "https://meet.jit.si/aiverse-analytics-clinic",
+      startsAtIso: DEFAULT_HOURS_AHEAD_26,
+    },
+  },
 };
 
 export function getCurriculumForCourse(slug: string, fallbackTitle: string): CourseCurriculum {
@@ -321,8 +515,8 @@ export function getCurriculumForCourse(slug: string, fallbackTitle: string): Cou
         moduleLabel: "Module 01",
         title: `Core Foundations: ${fallbackTitle}`,
         durationLabel: "10 mins",
-        youtubeId: "F07Q8vQ9G4o",
-        youtubeTitle: "Practical AI Foundations & Governance",
+        youtubeId: "f6dx3Yh-Tww",
+        youtubeTitle: "What is AI governance? (IBM Research)",
         summary:
           "Walk through the key concepts, safe prompting habits, and real African examples for this track.",
         practiceTask:
@@ -335,8 +529,8 @@ export function getCurriculumForCourse(slug: string, fallbackTitle: string): Cou
         moduleLabel: "Module 02",
         title: "Hands-On Practice & Responsible Checks",
         durationLabel: "11 mins",
-        youtubeId: "B97G11h5j6I",
-        youtubeTitle: "Responsible AI Best Practices",
+        youtubeId: "w_3L1Bf2P_g",
+        youtubeTitle: "Introduction to Responsible AI (Google Cloud)",
         summary:
           "Put your learning into action with structured workflows, quality review gates, and team sharing.",
         practiceTask:

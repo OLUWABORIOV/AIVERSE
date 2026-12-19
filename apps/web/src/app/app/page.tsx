@@ -12,7 +12,7 @@ export default function AppEntryPage() {
     refreshAll();
     const timer = window.setTimeout(() => {
       router.replace("/dashboard");
-    }, 900);
+    }, 450);
     return () => window.clearTimeout(timer);
   }, [router, refreshAll]);
 
